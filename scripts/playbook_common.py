@@ -1,5 +1,5 @@
 """Shared helpers for the assay-development skill scripts."""
-import json, re, time, urllib.parse, urllib.request, urllib.error
+import json, os, re, time, urllib.parse, urllib.request, urllib.error
 
 NCBI_TOOL = "assay-development"
 NCBI_EMAIL = "assay-dev@localhost"
@@ -128,3 +128,50 @@ def sections_from_text(text):
             continue
         out[current] = (out.get(current, "") + " " + ln).strip()
     return {k: clean_text(v) for k, v in out.items() if v.strip()}
+
+
+# ---------------------------------------------------------------------------
+# Ontology loader + term matcher
+# ---------------------------------------------------------------------------
+def _default_ontology_path():
+    return os.path.join(os.path.dirname(__file__), "..", "data", "ontology.json")
+
+
+def load_ontology(path=None):
+    return read_json(path or _default_ontology_path())
+
+
+def _compile_ontology(ontology):
+    compiled = []
+    for term in ontology:
+        parts = []
+        for a in term["aliases"]:
+            # If the alias already looks like a regex fragment, use it as-is;
+            # otherwise escape it for a literal match.
+            parts.append(a if re.search(r"\\[bB]|\\\\|\+|\?|\[", a) else re.escape(a))
+        rx = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(parts) + r")(?![A-Za-z0-9])", re.IGNORECASE)
+        compiled.append((rx, term))
+    return compiled
+
+
+def match_terms(text, ontology, window_chars=280):
+    text = clean_text(text)
+    hits, seen = [], set()
+    for rx, term in _compile_ontology(ontology):
+        m = rx.search(text)
+        if not m:
+            continue
+        key = term["canonical"]
+        if key in seen:
+            continue
+        seen.add(key)
+        s = max(0, m.start() - window_chars // 2)
+        e = min(len(text), m.end() + window_chars // 2)
+        hits.append({
+            "matched_term": m.group(0),
+            "canonical": term["canonical"],
+            "category": term["category"],
+            "level": term["level"],
+            "context": text[s:e],
+        })
+    return hits

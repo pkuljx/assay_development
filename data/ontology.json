@@ -1,0 +1,69 @@
+[
+  {"canonical": "Surface Plasmon Resonance", "aliases": ["SPR", "surface plasmon resonance", "Biacore"], "category": "Biophysics", "level": "Protein"},
+  {"canonical": "Microscale Thermophoresis", "aliases": ["MST", "microscale thermophoresis", "Monolith"], "category": "Biophysics", "level": "Protein"},
+  {"canonical": "Isothermal Titration Calorimetry", "aliases": ["ITC", "isothermal titration calorimetry"], "category": "Biophysics", "level": "Protein"},
+  {"canonical": "Differential Scanning Fluorimetry", "aliases": ["DSF", "thermal shift", "differential scanning fluorimetry", "Thermofluor"], "category": "Biophysics", "level": "Protein"},
+  {"canonical": "Bio-Layer Interferometry", "aliases": ["BLI", "bio-layer interferometry", "biolayer interferometry", "Octet"], "category": "Biophysics", "level": "Protein"},
+  {"canonical": "Protein NMR", "aliases": ["protein NMR", "NMR titration", "1H-15N HSQC", "HSQC", "chemical shift perturbation"], "category": "Biophysics", "level": "Protein"},
+
+  {"canonical": "X-ray Crystallography", "aliases": ["X-ray", "x-ray crystallography", "crystallography", "co-crystal", "crystal structure", "apo structure"], "category": "Structure", "level": "Protein"},
+  {"canonical": "Cryo-EM", "aliases": ["cryo-EM", "cryoEM", "cryo electron microscopy", "cryogenic electron microscopy", "single-particle"], "category": "Structure", "level": "Protein"},
+  {"canonical": "NMR Structure", "aliases": ["NMR structure", "solution structure", "NOESY"], "category": "Structure", "level": "Protein"},
+  {"canonical": "HDX-MS", "aliases": ["HDX-MS", "hydrogen deuterium exchange", "hydrogen-deuterium exchange"], "category": "Structure", "level": "Protein"},
+
+  {"canonical": "Kinase Assay", "aliases": ["kinase assay", "kinase activity", "ADP-Glo", "ADP Glo", "HTRF kinase", "Kinase-Glo"], "category": "Biochemistry", "level": "Protein"},
+  {"canonical": "Enzyme Assay", "aliases": ["enzyme assay", "enzymatic activity", "catalytic activity", "Michaelis"], "category": "Biochemistry", "level": "Protein"},
+  {"canonical": "ATP Competition", "aliases": ["ATP competition", "ATP-competitive", "ATP competitive"], "category": "Biochemistry", "level": "Protein"},
+  {"canonical": "Radioligand Binding", "aliases": ["radioligand binding", "\\[3H\\]", "scintillation proximity", "\\bSPA\\b"], "category": "Biochemistry", "level": "Protein"},
+
+  {"canonical": "Reporter Gene Assay", "aliases": ["reporter gene", "luciferase reporter", "luciferase assay", "NanoBiT", "NanoBRET"], "category": "Cell-Functional", "level": "Cell"},
+  {"canonical": "Cell Viability", "aliases": ["cell viability", "CellTiter", "MTT assay", "MTS assay", "CCK-8", "resazurin"], "category": "Cell-Functional", "level": "Cell"},
+  {"canonical": "Cell Proliferation", "aliases": ["cell proliferation", "BrdU", "EdU incorporation", "colony formation"], "category": "Cell-Functional", "level": "Cell"},
+  {"canonical": "Apoptosis Assay", "aliases": ["apoptosis", "annexin V", "caspase-3", "caspase 3", "TUNEL"], "category": "Cell-Functional", "level": "Cell"},
+  {"canonical": "Migration Assay", "aliases": ["migration assay", "wound healing", "scratch assay", "transwell", "invasion assay"], "category": "Cell-Functional", "level": "Cell"},
+  {"canonical": "Differentiation Assay", "aliases": ["differentiation assay", "cell differentiation"], "category": "Cell-Functional", "level": "Cell"},
+
+  {"canonical": "Western Blot", "aliases": ["western blot", "immunoblot", "immunoblotting"], "category": "Cell-Mechanistic", "level": "Cell"},
+  {"canonical": "ELISA", "aliases": ["ELISA", "enzyme-linked immunosorbent"], "category": "Cell-Mechanistic", "level": "Cell"},
+  {"canonical": "Flow Cytometry", "aliases": ["flow cytometry", "FACS"], "category": "Cell-Mechanistic", "level": "Cell"},
+  {"canonical": "Immunofluorescence", "aliases": ["immunofluorescence", "\\bIF staining", "confocal microscopy"], "category": "Cell-Mechanistic", "level": "Cell"},
+  {"canonical": "High Content Imaging", "aliases": ["high content imaging", "high-content", "HCS imaging"], "category": "Cell-Mechanistic", "level": "Cell"},
+  {"canonical": "Single Cell Sequencing", "aliases": ["single-cell sequencing", "single cell RNA", "scRNA-seq", "scRNA seq"], "category": "Cell-Mechanistic", "level": "Cell"},
+
+  {"canonical": "RNA-seq", "aliases": ["RNA-seq", "RNA sequencing", "transcriptomics", "bulk RNA-seq"], "category": "Omics", "level": "Cell"},
+  {"canonical": "Proteomics", "aliases": ["proteomics", "mass spectrometry proteomic", "TMT labeling", "LC-MS/MS proteomic"], "category": "Omics", "level": "Cell"},
+  {"canonical": "Metabolomics", "aliases": ["metabolomics", "metabolic profiling"], "category": "Omics", "level": "Cell"},
+  {"canonical": "Spatial Transcriptomics", "aliases": ["spatial transcriptomics", "Visium", "MERFISH"], "category": "Omics", "level": "Cell"},
+
+  {"canonical": "In Vivo PK", "aliases": ["pharmacokinetic", "\\bPK study", "\\bIV PK", "\\bPO PK", "bioavailability", "plasma exposure", "\\bAUC\\b", "Cmax"], "category": "PK", "level": "Animal"},
+  {"canonical": "Target Engagement", "aliases": ["target engagement", "CETSA", "in vivo occupancy"], "category": "PD", "level": "Animal"},
+  {"canonical": "Biomarker / PD", "aliases": ["PD biomarker", "pharmacodynamic", "pathway modulation"], "category": "PD", "level": "Animal"},
+  {"canonical": "Efficacy Model", "aliases": ["tumor inhibition", "\\bTGI\\b", "xenograft", "disease model", "behavior assay", "efficacy study"], "category": "Efficacy", "level": "Animal"},
+  {"canonical": "Toxicology / Safety", "aliases": ["toxicology", "histopathology", "safety pharmacology", "\\bhERG\\b", "GLP tox"], "category": "Safety", "level": "Animal"},
+
+  {"canonical": "AlphaFold", "aliases": ["AlphaFold", "AlphaFold2", "AlphaFold3", "\\bAF2\\b", "\\bAF3\\b"], "category": "Structure Prediction", "level": "Computational"},
+  {"canonical": "OpenFold", "aliases": ["OpenFold"], "category": "Structure Prediction", "level": "Computational"},
+  {"canonical": "Chai-1", "aliases": ["Chai-1", "Chai1"], "category": "Structure Prediction", "level": "Computational"},
+  {"canonical": "Protenix", "aliases": ["Protenix"], "category": "Structure Prediction", "level": "Computational"},
+  {"canonical": "Boltz", "aliases": ["Boltz-1", "Boltz-2", "\\bBoltz\\b"], "category": "Structure Prediction", "level": "Computational"},
+
+  {"canonical": "RFdiffusion", "aliases": ["RFdiffusion", "RF diffusion"], "category": "Protein Design", "level": "Computational"},
+  {"canonical": "ProteinMPNN", "aliases": ["ProteinMPNN", "MPNN"], "category": "Protein Design", "level": "Computational"},
+  {"canonical": "ESM", "aliases": ["ESM-2", "ESMFold", "ESM2", "\\bESM\\b"], "category": "Protein Design", "level": "Computational"},
+
+  {"canonical": "AutoDock Vina", "aliases": ["AutoDock Vina", "\\bVina\\b", "\\bSmina\\b"], "category": "Docking", "level": "Computational"},
+  {"canonical": "GNINA", "aliases": ["GNINA"], "category": "Docking", "level": "Computational"},
+  {"canonical": "DiffDock", "aliases": ["DiffDock"], "category": "Docking", "level": "Computational"},
+  {"canonical": "Glide / Docking", "aliases": ["Glide docking", "\\bGlide\\b", "molecular docking", "virtual screening"], "category": "Docking", "level": "Computational"},
+  {"canonical": "Pocket Detection", "aliases": ["pocket detection", "fpocket", "SiteMap", "binding site prediction"], "category": "Docking", "level": "Computational"},
+
+  {"canonical": "Molecular Dynamics", "aliases": ["GROMACS", "\\bAMBER\\b", "OpenMM", "\\bNAMD\\b", "molecular dynamics", "\\bMD simulation"], "category": "Molecular Dynamics", "level": "Computational"},
+
+  {"canonical": "Free Energy Perturbation", "aliases": ["FEP\\+?", "free energy perturbation", "Perses", "OpenFE", "\\bTI\\b calculation", "alchemical free energy"], "category": "Free Energy", "level": "Computational"},
+
+  {"canonical": "REINVENT", "aliases": ["REINVENT"], "category": "Generative Chemistry", "level": "Computational"},
+  {"canonical": "MolGPT", "aliases": ["MolGPT"], "category": "Generative Chemistry", "level": "Computational"},
+  {"canonical": "GraphGA", "aliases": ["GraphGA", "Graph GA"], "category": "Generative Chemistry", "level": "Computational"},
+  {"canonical": "Pocket2Mol", "aliases": ["Pocket2Mol"], "category": "Generative Chemistry", "level": "Computational"},
+  {"canonical": "De Novo Generative Model", "aliases": ["de novo design", "generative model", "molecular generation"], "category": "Generative Chemistry", "level": "Computational"}
+]
