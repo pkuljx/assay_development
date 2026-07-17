@@ -1,0 +1,117 @@
+---
+name: assay-development
+description: >-
+  Mine the literature and GitHub for a protein target and produce a structured
+  "experimental landscape" — which wet-lab assays (SPR, MST, ITC, crystallography,
+  cryo-EM, kinase/functional/cellular assays, PK/PD/tox...) and which computational
+  tools (docking, molecular dynamics, FEP, structure prediction, generative
+  chemistry) have been reported for it, with conditions, readouts, development
+  stage, and sources — delivered as structured JSON cards plus a self-contained
+  HTML report. Use when the user names a target and asks what assays / experiments
+  or computational methods have been used or should be considered, wants to survey
+  the "experimental landscape" for a target, or is planning assay development.
+---
+
+# Assay Development — Experimental Landscape (Environment 1)
+
+Given a protein target, mine Europe PMC (+ optional local PDFs) and GitHub, then turn
+the *narrowed* method snippets into structured cards and a self-contained HTML report.
+Scripts do the deterministic heavy lifting (search, download, section-split,
+ontology dictionary-match); **you** (Claude) do the semantic extraction from the small,
+pre-narrowed snippets — never read full papers.
+
+## Environment
+
+Run every script with the `skill` conda env interpreter:
+
+```
+/data/jinxin.liu/miniconda3/envs/skill/bin/python <script> ...
+```
+
+Pick a working directory for artifacts (e.g. `MG/<TARGET>_assay/` or `/tmp/<TARGET>_assay`);
+pass it as `--workdir`. Never write artifacts into the skill directory.
+
+## Step A — Intake
+
+Confirm the target, mechanism (inhibitor / activator / degrader / …), modality, and
+indication. Ask 1–3 short questions only if the target name is ambiguous. Unambiguous
+gene symbols (e.g. `NEK7`) proceed directly.
+
+## Step B — Expand + search + fetch (scripts)
+
+```
+P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+$P scripts/expand_target.py  --query <TARGET> --out <wd>/target.json
+$P scripts/search_lit.py     --target <wd>/target.json --retmax 40 --oa-only --out <wd>/search.json
+$P scripts/fetch_fulltext.py --search <wd>/search.json --workdir <wd>
+# If the user supplied a folder of PDFs (e.g. paywalled papers they already have):
+$P scripts/ingest_pdf.py     --pdf-dir <dir> --workdir <wd>
+```
+
+`--oa-only` focuses on full-text-retrievable articles; drop it to include abstract-only
+hits too. `search_lit` logs `found N / kept M` to stderr — report that, don't hide it.
+
+## Step C — Narrow (scripts)
+
+```
+$P scripts/narrow_methods.py --workdir <wd>
+$P scripts/mine_github.py    --snippets-dir <wd>/snippets --out <wd>/tools_raw.json
+```
+
+## Step D — Extract (Claude — this is your job)
+
+Read `<wd>/snippets/*.json` and `<wd>/tools_raw.json`. Produce `<wd>/cards.json`, a JSON
+array mixing two card types. **Do not fabricate conditions** — only record what a snippet
+states. Mark `fulltext_backed:false` when the snippet's source is abstract-only
+(the snippet's `fulltext` field tells you).
+
+Experiment card:
+
+```json
+{"type":"experiment","target":"...","method":"...","category":"...","level":"Protein|Cell|Animal",
+ "stage":"Hit Identification|Hit Validation|MOA Validation|Lead Optimization|PCC",
+ "purpose":"...","conditions":{"...":"..."},"readout":"...","reference":"PMID:...","fulltext_backed":true}
+```
+
+Tool card (merge `tools_raw.json` metadata; fill `application` / `gpu_required` from the
+README excerpt or the citing context):
+
+```json
+{"type":"tool","tool_name":"...","category":"...","github":"...","license":"...","language":"...",
+ "gpu_required":true,"stars":0,"last_updated":"YYYY-MM-DD","application":"...","reference":"PMID:..."}
+```
+
+Stage inference guide:
+- binding / affinity (SPR, MST, ITC, kinase IC50) → **Hit Validation**
+- HTS / fragment / DEL / virtual screening / docking → **Hit Identification**
+- mutagenesis / cryo-EM / X-ray / HDX / long MD → **MOA Validation**
+- ADME / selectivity / microsome / CYP / hERG → **Lead Optimization**
+- rodent PK / PD biomarker / toxicology / safety → **PCC**
+- If unclear, use `Unassigned`.
+
+Also write a short **gap note** (2–4 bullets): assays NOT reported for this target,
+computational approaches that seem missing, and the highest-value next step.
+
+## Step E — Render
+
+```
+$P scripts/render_report.py --cards <wd>/cards.json --target <wd>/target.json --out <wd>/landscape.html
+```
+
+## Step F — Also produce cards.csv
+
+Flatten the experiment cards to CSV with columns:
+`target,method,category,level,stage,purpose,readout,reference,fulltext_backed`.
+
+## Output to the user
+
+Summarize: how many articles (full-text vs abstract-only), the assay landscape by stage,
+the computational tools with deployability (license / language / GPU), and the gap note.
+Link the generated `landscape.html`.
+
+## Scope (Environment 1)
+
+In scope: Europe PMC / PubMed full text, local PDFs, GitHub tool resolution. **Out of
+scope** (later environments): patents, knowledge-graph construction, stage-based
+recommendation engine, development-roadmap planning, SOP generation. If the user asks
+for those, say they are planned for a later version.
