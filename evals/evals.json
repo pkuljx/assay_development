@@ -20,5 +20,18 @@
       "cards.json has >=3 experiment cards and >=0 tool cards, valid schema",
       "landscape.html renders Section 1 + Section 3 without JS errors"
     ]
+  },
+  "phase2_trigger_positive": [
+    "What experiments should I run next for NEK7?",
+    "Recommend a development plan for a KRAS degrader",
+    "What's the highest-value next assay for my NLRP3 activator?"
+  ],
+  "phase2_end_to_end": {
+    "target": "NEK7",
+    "acceptance": [
+      "degrader profile recommends Ternary Complex Assay / Cellular Degradation (HiBiT) / Ubiquitination Assay",
+      "with NEK7 inhibitor landscape, SPR/Kinase Assay/Cryo-EM flagged done",
+      "development_plan.html renders 5 stages with done/gap markers"
+    ]
   }
 }
