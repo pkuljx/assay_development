@@ -155,10 +155,31 @@ stage-by-stage experiments/computational strategies and flag gaps.
 Profiles: `inhibitor`, `activator`, `allosteric`, `degrader`, `covalent`, `_default`.
 Antibody/biologic/peptide modalities are not covered yet.
 
+## Phase 3 — Dependency Graph & Critical Path (Environment 3)
+
+Turn the `prerequisites` into a directed graph to see cross-stage dependencies, the rate-limiting
+critical path, and — given the Phase-1 landscape — what can start now.
+
+1. **Build the graph:**
+   ```
+   $P scripts/build_graph.py --scope subset --plan <wd>/plan.json [--cards <wd>/cards.json] --out <wd>/graph.json
+   ```
+   - `--scope subset` focuses on the active plan (recommended methods + their transitive prerequisites).
+   - `--scope full` maps the whole library; add `--plan` to highlight the active subset.
+   - With `--cards` (the Phase-1 landscape), nodes are marked `done` / `ready` / `blocked`.
+2. **Report (your job):** read `graph.json` and tell the user: the **critical path** and its estimated
+   duration (weeks) + depth, the notable **cross-stage dependencies**, and the **ready frontier**
+   (what can start now) vs blocked items. Cross-check the ready frontier against Phase-2's
+   highest-value next step.
+3. **Render:** `$P scripts/render_graph.py --graph <wd>/graph.json --out <wd>/dependency_graph.html`; link it.
+
+Views: `subset` (focused), `full` (whole library), `full --plan` (library with subset highlighted).
+
 ## Scope
 
 **In scope:** (Phase 1) Europe PMC / PubMed full text, local PDFs, GitHub tool resolution;
-(Phase 2) modality-aware stage-based recommendation + development roadmap with gap analysis. **Out of
-scope** (later environments): patents, knowledge-graph construction, SOP generation, antibody/peptide
-profiles, quantitative cost/timeline modeling. If the user asks for those, say they are planned for a
-later version.
+(Phase 2) modality-aware stage-based recommendation + development roadmap with gap analysis;
+(Phase 3) prerequisite dependency graph + cross-stage critical-path planning. **Out of
+scope** (later environments): patents, SOP generation, antibody/peptide profiles, quantitative
+cost/resource-leveling and probabilistic timelines. If the user asks for those, say they are planned
+for a later version.
