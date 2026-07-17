@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+ body{font:14px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;margin:1.5rem auto;max-width:1400px;color:#1a1a1a;padding:0 1rem}
+ h1{font-size:1.4rem} .banner{background:#eef;border:1px solid #ccd;padding:.5rem .7rem;border-radius:6px;margin:.5rem 0}
+ .legend span{display:inline-block;margin-right:1rem;font-size:12px}
+ .sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:3px}
+ svg{border:1px solid #eee;background:#fff;width:100%;height:auto}
+ .node rect{rx:5;ry:5} .node text{font-size:11px}
+</style></head><body>
+<h1>__TITLE__</h1>
+<div id="banner"></div>
+<div class="legend">
+ <span><i class="sw" style="background:#3a7"></i>done</span>
+ <span><i class="sw" style="background:#4a90e2"></i>ready</span>
+ <span><i class="sw" style="background:#bbb"></i>blocked</span>
+ <span><i class="sw" style="background:#eee;border:1px solid #ccc"></i>out-of-scope</span>
+ <span><i class="sw" style="background:#59f"></i>wet</span>
+ <span><i class="sw" style="background:#e90"></i>dry (border)</span>
+ <span style="color:#c00">&#9473;&#9473; critical path</span>
+ <span style="color:#888">- - cross-stage</span>
+</div>
+<div id="graph"></div>
+<script>
+const G = __GRAPH_JSON__;
+const W = 176, H = 40;
+const pos = {}; G.nodes.forEach(n => pos[n.id] = n);
+const maxX = Math.max(0, ...G.nodes.map(n => n.x)) + W + 40;
+const maxY = Math.max(0, ...G.nodes.map(n => n.y)) + H + 40;
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));}
+const statusFill = {done:"#3a7", ready:"#4a90e2", blocked:"#bbb", "out-of-scope":"#eee", unknown:"#dfe7f0"};
+let svg = `<svg viewBox="0 0 ${maxX} ${maxY}" xmlns="http://www.w3.org/2000/svg">`;
+for (const e of G.edges){
+  const a = pos[e.from], b = pos[e.to];
+  if(!a||!b) continue;
+  const x1 = a.x + W, y1 = a.y + H/2, x2 = b.x, y2 = b.y + H/2;
+  const stroke = e.critical ? "#c00" : "#999";
+  const sw = e.critical ? 2.5 : 1;
+  const dash = e.cross_stage ? ' stroke-dasharray="5,4"' : "";
+  svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${sw}"${dash}/>`;
+}
+for (const n of G.nodes){
+  const fill = statusFill[n.status] || "#dfe7f0";
+  const border = n.wet_dry === "dry" ? "#e90" : "#59f";
+  const bw = n.critical ? 3 : 1.5;
+  svg += `<g class="node"><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" fill="${fill}" stroke="${border}" stroke-width="${bw}"/>`;
+  svg += `<text x="${n.x+6}" y="${n.y+16}">${esc(n.id.slice(0,26))}</text>`;
+  svg += `<text x="${n.x+6}" y="${n.y+31}" fill="#333">${esc(n.stage||n.kind)} · ${esc(n.status)}</text></g>`;
+}
+svg += `</svg>`;
+document.getElementById("graph").innerHTML = svg;
+const cp = (G.critical_path||[]).join("  →  ");
+document.getElementById("banner").innerHTML =
+ `<b>Scope:</b> ${esc(G.scope)} &nbsp; <b>Critical path:</b> ${G.total_duration_weeks} weeks, ${G.critical_path_depth} steps` +
+ (G.landscape_used ? ` &nbsp; <b>Ready now:</b> ${esc((G.ready_frontier||[]).join(", ")||"—")}` : " <i>(no landscape)</i>") +
+ `<br><b>Critical chain:</b> ${esc(cp)}`;
+</script></body></html>

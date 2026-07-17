@@ -1,0 +1,11 @@
+{"scope":"subset","profile":"degrader","landscape_used":true,
+ "nodes":[
+  {"id":"Recombinant protein production","kind":"resource","wet_dry":"wet","stage":null,"depth":1,"layer":0,"dur_weeks":1.0,"earliest_start_weeks":0.0,"earliest_finish_weeks":1.0,"critical":true,"status":"done","x":40,"y":40},
+  {"id":"Ternary Complex Assay","kind":"method","wet_dry":"wet","stage":"Hit Validation","depth":2,"layer":1,"dur_weeks":0.2,"earliest_start_weeks":1.0,"earliest_finish_weeks":1.2,"critical":true,"status":"ready","x":240,"y":40},
+  {"id":"Ubiquitination Assay","kind":"method","wet_dry":"wet","stage":"MOA Validation","depth":3,"layer":2,"dur_weeks":0.2,"earliest_start_weeks":1.2,"earliest_finish_weeks":1.4,"critical":true,"status":"blocked","x":440,"y":40}],
+ "edges":[
+  {"from":"Recombinant protein production","to":"Ternary Complex Assay","critical":true,"cross_stage":false},
+  {"from":"Ternary Complex Assay","to":"Ubiquitination Assay","critical":true,"cross_stage":true}],
+ "critical_path":["Recombinant protein production","Ternary Complex Assay","Ubiquitination Assay"],
+ "critical_path_depth":3,"total_duration_weeks":1.4,"highlight_subset":["Ternary Complex Assay","Ubiquitination Assay"],
+ "ready_frontier":["Ternary Complex Assay"],"blocked":["Ubiquitination Assay"]}
