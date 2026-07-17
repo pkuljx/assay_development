@@ -47,3 +47,28 @@ def test_db_entries_valid():
         assert v["timescale"] in TS, f"{k} bad timescale"
         assert set(v["default_stages"]) <= STAGES, f"{k} bad default_stages"
         assert isinstance(v["prerequisites"], list)
+
+
+STAGE_ORDER = ["Hit Identification", "Hit Validation", "MOA Validation", "Lead Optimization", "PCC"]
+PROFILES = {"inhibitor", "activator", "allosteric", "degrader", "covalent", "_default"}
+
+
+def _playbook():
+    return pc.read_json(os.path.join(os.path.dirname(__file__), "..", "data", "playbook.json"))["profiles"]
+
+
+def test_playbook_has_all_profiles_and_stages():
+    pb = _playbook()
+    assert PROFILES <= set(pb), f"missing profiles: {PROFILES - set(pb)}"
+    for name, prof in pb.items():
+        assert set(prof["stages"]) == set(STAGE_ORDER), f"{name} stages wrong"
+
+
+def test_playbook_methods_exist_in_ontology_and_db():
+    canon = {t["canonical"] for t in pc.load_ontology()}
+    db = _db()
+    for name, prof in _playbook().items():
+        for stage, rec in prof["stages"].items():
+            for m in rec["core"] + rec["supporting"]:
+                assert m in canon, f"{name}/{stage}: '{m}' not in ontology"
+                assert m in db, f"{name}/{stage}: '{m}' not in assay_db"
