@@ -1,0 +1,5 @@
+[
+ {"type":"experiment","target":"NEK7","method":"X-ray Crystallography","category":"Structure","level":"Protein","stage":"MOA Validation","purpose":"Determine inhibitor binding mode","conditions":{"resolution":"2.1 A"},"readout":"structure","reference":"PMID:12345","fulltext_backed":true},
+ {"type":"experiment","target":"NEK7","method":"Kinase Assay","category":"Biochemistry","level":"Protein","stage":"Hit Validation","purpose":"IC50","conditions":{"ATP":"100 uM"},"readout":"IC50","reference":"PMID:22222","fulltext_backed":false},
+ {"type":"tool","tool_name":"DiffDock","category":"Docking","github":"https://github.com/gcorso/DiffDock","license":"MIT","language":"Python","gpu_required":true,"stars":1200,"last_updated":"2025-11-01","application":"Docking","reference":"PMID:33333"}
+]
