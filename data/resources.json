@@ -1,0 +1,6 @@
+{
+  "Recombinant protein production": {"kind": "resource", "wet_dry": "wet", "timescale": "weeks", "question": "Is purified, assay-ready protein available?"},
+  "Cell line / HiBiT knock-in": {"kind": "resource", "wet_dry": "wet", "timescale": "months", "question": "Is an engineered cell line / reporter (e.g. HiBiT knock-in) available?"},
+  "Assay-ready structure": {"kind": "resource", "wet_dry": "dry", "timescale": "days", "question": "Is a usable 3D structure or reliable model available?"},
+  "Tool compound / probe": {"kind": "resource", "wet_dry": "wet", "timescale": "weeks", "question": "Is a tool compound / labeled probe available?"}
+}
