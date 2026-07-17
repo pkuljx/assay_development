@@ -1,0 +1,24 @@
+{
+  "trigger_positive": [
+    "What assays have been used for NEK7?",
+    "Survey the experimental landscape for KRAS degraders",
+    "Which computational tools were reported for TMEM175?",
+    "Help me plan assay development for NLRP3"
+  ],
+  "trigger_negative": [
+    "Convert these cif files to pdb",
+    "Run an MD simulation of TMEM175"
+  ],
+  "end_to_end": {
+    "target": "NEK7",
+    "steps": ["expand_target", "search_lit --oa-only", "fetch_fulltext", "narrow_methods", "mine_github", "extract(cards.json)", "render_report"],
+    "acceptance": [
+      "target.json resolves UniProt Q8TDX7",
+      "search.json found>0 and kept>0",
+      "at least 1 corpus entry with fulltext methods section",
+      "snippets total_hits>0 with plausible NEK7 methods",
+      "cards.json has >=3 experiment cards and >=0 tool cards, valid schema",
+      "landscape.html renders Section 1 + Section 3 without JS errors"
+    ]
+  }
+}
