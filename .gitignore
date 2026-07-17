@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# runtime artifacts (should be written to an external --workdir, never committed)
+corpus/
+snippets/
+target.json
+search.json
+tools_raw.json
+cards.json
+cards.csv
+landscape.html
