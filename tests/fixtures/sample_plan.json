@@ -1,0 +1,7 @@
+{"target":"NEK7","profile":"degrader","profile_label":"Molecular glue / PROTAC degrader","landscape_used":true,
+ "stages":[{"stage":"Hit Validation","rationale":"Confirm DC50/Dmax and ternary complex.",
+   "recommended":[
+     {"method":"Cellular Degradation (HiBiT)","wet_dry":"wet","question":"Does it degrade target?","priority":"core","done":false,"refs":[]},
+     {"method":"Surface Plasmon Resonance","wet_dry":"wet","question":"Direct binding?","priority":"supporting","done":true,"refs":["PMID:1"]}],
+   "gaps":["Cellular Degradation (HiBiT)"]}],
+ "gap_summary":{"total_recommended":2,"done":1,"gaps":1,"highest_value_next":"Cellular Degradation (HiBiT)"}}

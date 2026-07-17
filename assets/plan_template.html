@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Development Plan — __TARGET__</title>
+<style>
+ body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1150px;color:#1a1a1a;padding:0 1rem}
+ h1{font-size:1.6rem} h2{margin-top:1.6rem;background:#f5f7fa;padding:.4rem .6rem;border-left:4px solid #4c7}
+ .sub{color:#555;margin:.2rem 0 .6rem}
+ table{border-collapse:collapse;width:100%;margin:.3rem 0} th,td{border:1px solid #ddd;padding:5px 8px;text-align:left;font-size:13px;vertical-align:top}
+ th{background:#fafafa} .wet{border-left:3px solid #59f} .dry{border-left:3px solid #e90}
+ .done{color:#2a2;font-weight:600} .gap{color:#c00;font-weight:600}
+ .core{font-weight:600} .sup{color:#666}
+ .banner{background:#eef;border:1px solid #ccd;padding:.6rem .8rem;border-radius:6px;margin:.6rem 0}
+</style></head><body>
+<h1>Development Plan — __TARGET__</h1>
+<div class="sub">Profile: <b>__PROFILE__</b></div>
+<div id="app"></div>
+<script>
+const PLAN = __PLAN_JSON__;
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));}
+const gs = PLAN.gap_summary || {};
+let html = `<div class="banner"><b>Gap summary:</b> ${gs.done||0}/${gs.total_recommended||0} recommended assays already reported; <b>${gs.gaps||0}</b> gaps.` +
+  (gs.highest_value_next ? ` &nbsp; <b>Highest-value next step:</b> ${esc(gs.highest_value_next)}` : "") +
+  (PLAN.landscape_used ? "" : " <i>(no Env1 landscape supplied — all shown as not-done)</i>") + `</div>`;
+for(const st of PLAN.stages){
+  html += `<h2>${esc(st.stage)}</h2><div class="sub">${esc(st.rationale||"")}</div>`;
+  html += "<table><tr><th>Method</th><th>W/D</th><th>Priority</th><th>Question</th><th>Status</th></tr>";
+  for(const m of st.recommended){
+    const cls = m.wet_dry==="dry" ? "dry" : "wet";
+    const pr = m.priority==="core" ? "<span class=core>core</span>" : "<span class=sup>supporting</span>";
+    const status = m.done ? "<span class=done>✓ reported</span>" : "<span class=gap>⚠ gap</span>";
+    html += `<tr class="${cls}"><td>${esc(m.method)}</td><td>${esc(m.wet_dry||"")}</td><td>${pr}</td><td>${esc(m.question||"")}</td><td>${status}</td></tr>`;
+  }
+  html += "</table>";
+}
+document.getElementById("app").innerHTML = html;
+</script></body></html>
