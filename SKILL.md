@@ -130,9 +130,35 @@ Summarize: how many articles (full-text vs abstract-only), the assay landscape b
 the computational tools with deployability (license / language / GPU), and the gap note.
 Link the generated `landscape.html`.
 
-## Scope (Environment 1)
+## Phase 2 — Recommendation & Roadmap (Environment 2)
 
-In scope: Europe PMC / PubMed full text, local PDFs, GitHub tool resolution. **Out of
-scope** (later environments): patents, knowledge-graph construction, stage-based
-recommendation engine, development-roadmap planning, SOP generation. If the user asks
-for those, say they are planned for a later version.
+Given a target's **modality + mechanism** (and, optionally, the Phase-1 landscape), recommend the
+stage-by-stage experiments/computational strategies and flag gaps.
+
+1. **Confirm profile inputs** — modality (small molecule / molecular glue / PROTAC / …) and
+   mechanism (inhibitor / activator / allosteric / degrader / covalent). Reuse Phase-1 intake if known.
+2. **Run the engine:**
+   ```
+   $P scripts/recommend.py --modality <m> --mechanism <x> \
+        [--cards <wd>/cards.json] [--target <wd>/target.json] --out <wd>/plan.json
+   ```
+   With `--cards` (the Phase-1 landscape) it marks each recommended method reported/gap. Without it,
+   everything shows as a gap (canonical playbook only). The resolved profile is logged to stderr —
+   report it; if it fell back to `_default`, say so and ask the user to confirm the modality/mechanism.
+3. **Enrich (your job):** read `<wd>/plan.json` (+ landscape). Adjust `priority` for target-specific
+   context, refine per-stage `rationale` if needed, and set `gap_summary.highest_value_next` to the
+   single most valuable next experiment (usually a core-priority gap at the current stage). Save back.
+4. **Render:** `$P scripts/render_plan.py --plan <wd>/plan.json --out <wd>/development_plan.html`
+5. **Report to the user:** the resolved profile, per-stage recommended-vs-done-vs-gap, and the
+   highest-value next experiment. Link `development_plan.html`.
+
+Profiles: `inhibitor`, `activator`, `allosteric`, `degrader`, `covalent`, `_default`.
+Antibody/biologic/peptide modalities are not covered yet.
+
+## Scope
+
+**In scope:** (Phase 1) Europe PMC / PubMed full text, local PDFs, GitHub tool resolution;
+(Phase 2) modality-aware stage-based recommendation + development roadmap with gap analysis. **Out of
+scope** (later environments): patents, knowledge-graph construction, SOP generation, antibody/peptide
+profiles, quantitative cost/timeline modeling. If the user asks for those, say they are planned for a
+later version.
