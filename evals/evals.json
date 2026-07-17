@@ -33,5 +33,15 @@
       "with NEK7 inhibitor landscape, SPR/Kinase Assay/Cryo-EM flagged done",
       "development_plan.html renders 5 stages with done/gap markers"
     ]
+  },
+  "phase3_end_to_end": {
+    "target": "NEK7",
+    "acceptance": [
+      "degrader subset graph contains 'Cell line / HiBiT knock-in' -> 'Cellular Degradation (HiBiT)'",
+      "graph contains 'Ternary Complex Assay' -> 'Ubiquitination Assay' (cross_stage)",
+      "critical path is a cross-stage chain with total_duration_weeks > 0",
+      "with inhibitor landscape, done nodes' dependents become ready",
+      "dependency_graph.html renders nodes + edges with critical path highlighted"
+    ]
   }
 }
