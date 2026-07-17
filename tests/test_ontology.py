@@ -73,6 +73,28 @@ def test_animal_dmpk_coverage():
         assert expected in canon, f"missing animal/DMPK term: {expected}"
 
 
+def test_degrader_modality_coverage():
+    ont = pc.load_ontology()
+    txt = ("The molecular glue induced a ternary complex (TR-FRET ternary assay). In vitro "
+           "ubiquitination was measured; cellular degradation used a HiBiT assay with DC50/Dmax. "
+           "CRBN binding (E3 ligase binding) and target-E3 proximity by NanoBRET were confirmed.")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["Ternary Complex Assay", "Ubiquitination Assay", "Cellular Degradation (HiBiT)",
+                     "E3 Ligase Binding", "Target-E3 Proximity"]:
+        assert expected in canon, f"missing degrader term: {expected}"
+
+
+def test_activator_covalent_coverage():
+    ont = pc.load_ontology()
+    txt = ("The agonist showed a functional activation assay EC50. A positive allosteric modulator "
+           "shifted the curve (allosteric modulation). The covalent inhibitor occupancy was measured "
+           "by intact protein mass spectrometry, and kinact/Ki was determined.")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["Functional Activation Assay", "Allosteric Modulation Assay",
+                     "Covalent Occupancy", "kinact/Ki Determination"]:
+        assert expected in canon, f"missing activator/covalent term: {expected}"
+
+
 def test_computational_coverage():
     ont = pc.load_ontology()
     txt = ("Binding free energy by MM/GBSA. Enhanced sampling via metadynamics. Homology modeling "

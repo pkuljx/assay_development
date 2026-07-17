@@ -27,6 +27,16 @@
   {"canonical": "TR-FRET", "aliases": ["TR-FRET", "time-resolved FRET", "time resolved FRET", "\\bLanthaScreen\\b"], "category": "Biochemistry", "level": "Protein"},
   {"canonical": "AlphaScreen / AlphaLISA", "aliases": ["AlphaScreen", "AlphaLISA", "Alpha assay"], "category": "Biochemistry", "level": "Protein"},
   {"canonical": "Radioligand Binding", "aliases": ["radioligand binding", "\\[3H\\]", "scintillation proximity", "\\bSPA assay\\b"], "category": "Biochemistry", "level": "Protein"},
+  {"canonical": "Functional Activation Assay", "aliases": ["functional activation", "agonist assay", "activation assay", "\\bEC50\\b activation", "receptor activation"], "category": "Biochemistry", "level": "Protein"},
+  {"canonical": "Allosteric Modulation Assay", "aliases": ["allosteric modulation", "positive allosteric modulator", "negative allosteric modulator", "\\bPAM\\b assay", "\\bNAM\\b assay", "cooperativity assay"], "category": "Biochemistry", "level": "Protein"},
+  {"canonical": "Covalent Occupancy", "aliases": ["covalent occupancy", "intact protein mass spectrometry", "intact-protein MS", "target occupancy MS", "labeling efficiency"], "category": "Biophysics", "level": "Protein"},
+  {"canonical": "kinact/Ki Determination", "aliases": ["kinact/Ki", "kinact", "inactivation kinetics", "kobs/I"], "category": "Biochemistry", "level": "Protein"},
+
+  {"canonical": "Ternary Complex Assay", "aliases": ["ternary complex", "ternary-complex formation", "TR-FRET ternary", "AlphaLISA ternary", "ternary complex assay"], "category": "Degrader Assay", "level": "Protein"},
+  {"canonical": "Ubiquitination Assay", "aliases": ["ubiquitination assay", "in vitro ubiquitination", "polyubiquitination", "\\bTUBE\\b", "ubiquitin transfer"], "category": "Degrader Assay", "level": "Protein"},
+  {"canonical": "Cellular Degradation (HiBiT)", "aliases": ["HiBiT", "degradation assay", "\\bDC50\\b", "\\bDmax\\b", "targeted degradation", "target protein degradation"], "category": "Degrader Assay", "level": "Cell"},
+  {"canonical": "E3 Ligase Binding", "aliases": ["E3 ligase binding", "CRBN binding", "cereblon binding", "\\bVHL binding", "E3 recruitment"], "category": "Degrader Assay", "level": "Protein"},
+  {"canonical": "Target-E3 Proximity", "aliases": ["target-E3 proximity", "NanoBRET ternary", "proximity assay", "induced proximity"], "category": "Degrader Assay", "level": "Cell"},
 
   {"canonical": "Reporter Gene Assay", "aliases": ["reporter gene", "luciferase reporter", "luciferase assay", "NanoBiT", "NanoBRET"], "category": "Cell-Functional", "level": "Cell"},
   {"canonical": "Cell Viability", "aliases": ["cell viability", "CellTiter", "MTT assay", "MTS assay", "CCK-8", "resazurin"], "category": "Cell-Functional", "level": "Cell"},
