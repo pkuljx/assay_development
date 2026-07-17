@@ -46,3 +46,40 @@ def test_biochemistry_coverage():
     canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
     for expected in ["Fluorescence Polarization", "HTRF", "TR-FRET", "AlphaScreen / AlphaLISA"]:
         assert expected in canon, f"missing biochemistry term: {expected}"
+
+
+def test_cellular_coverage():
+    ont = pc.load_ontology()
+    txt = ("NEK7 was depleted by siRNA knockdown and CRISPR. Interaction was shown by "
+           "co-immunoprecipitation and confirmed by RT-qPCR and immunohistochemistry (IHC). "
+           "Pyroptosis was measured by LDH release; ASC speck formation reported inflammasome "
+           "assembly. Target engagement used CETSA.")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["CRISPR / RNAi Perturbation", "Co-Immunoprecipitation", "qPCR",
+                     "Immunohistochemistry", "Pyroptosis / LDH Release",
+                     "Inflammasome Assembly (ASC speck)", "CETSA (Cellular Thermal Shift)"]:
+        assert expected in canon, f"missing cellular term: {expected}"
+
+
+def test_animal_dmpk_coverage():
+    ont = pc.load_ontology()
+    txt = ("ADME: microsomal stability, CYP inhibition, Caco-2 permeability, plasma protein "
+           "binding, and brain penetration across the blood-brain barrier were assessed. Efficacy "
+           "used a DSS-induced colitis model. Cardiac safety used a hERG assay.")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["Microsomal Stability", "CYP Inhibition", "Permeability (Caco-2/PAMPA)",
+                     "Plasma Protein Binding", "Brain Penetration",
+                     "Inflammatory/Autoimmune Disease Model", "Cardiotoxicity"]:
+        assert expected in canon, f"missing animal/DMPK term: {expected}"
+
+
+def test_computational_coverage():
+    ont = pc.load_ontology()
+    txt = ("Binding free energy by MM/GBSA. Enhanced sampling via metadynamics. Homology modeling "
+           "with MODELLER; RoseTTAFold used for the complex. Induced fit docking and virtual "
+           "screening were performed. Thermodynamic integration and a QSAR model complemented.")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["MM/GBSA / MM/PBSA", "Enhanced Sampling MD", "Homology Modeling", "RoseTTAFold",
+                     "Induced Fit / Ensemble Docking", "Virtual Screening",
+                     "Thermodynamic Integration", "QSAR / ML Models"]:
+        assert expected in canon, f"missing computational term: {expected}"
