@@ -1,0 +1,9 @@
+<article><front><article-meta><abstract><p>We study NEK7.</p></abstract></article-meta></front>
+<body>
+<sec><title>Introduction</title><p>NEK7 is a kinase.</p></sec>
+<sec><title>Materials and Methods</title><p>SPR was performed using Biacore T200. Protein 100 nM in HEPES at 25 C.</p></sec>
+</body>
+<back>
+<sec sec-type="data-availability"><title>Data Availability</title><p>Data at Zenodo.</p></sec>
+<sec><title>Code Availability</title><p>Code at https://github.com/org/tool.</p></sec>
+</back></article>

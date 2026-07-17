@@ -62,3 +62,69 @@ def clean_text(s):
         return ""
     s = s.replace(" ", " ")
     return re.sub(r"\s+", " ", s).strip()
+
+
+# ---------------------------------------------------------------------------
+# Section splitting (JATS XML + flat PDF text)
+# ---------------------------------------------------------------------------
+from lxml import etree
+
+SECTION_KEYS = ["abstract", "methods", "materials_and_methods",
+                "supplementary", "code_availability", "data_availability", "other"]
+
+_SECTION_PATTERNS = [
+    ("materials_and_methods", r"materials?\s*(and|&)\s*methods|methods?\s*(and|&)\s*materials"),
+    ("methods", r"\bmethods?\b|experimental\s+procedures?|experimental\s+section|star\s*methods"),
+    ("supplementary", r"supp?(lement(ary|al)?)?\s*(information|methods|materials|note)|supporting\s+information"),
+    ("code_availability", r"code\s+availability"),
+    ("data_availability", r"data\s+availability|availability\s+of\s+data"),
+    ("abstract", r"\babstract\b|\bsummary\b"),
+]
+
+
+def canonical_section(title):
+    if not title:
+        return None
+    t = title.strip().lower()
+    for key, pat in _SECTION_PATTERNS:
+        if re.search(pat, t):
+            return key
+    return None
+
+
+def _collect_text(el):
+    return clean_text(" ".join(el.itertext()))
+
+
+def sections_from_jats(xml_str):
+    out = {}
+    parser = etree.XMLParser(recover=True, resolve_entities=False, no_network=True)
+    root = etree.fromstring(xml_str.encode("utf-8"), parser=parser)
+    if root is None:
+        return out
+    for ab in root.iter("abstract"):
+        out.setdefault("abstract", "")
+        out["abstract"] = (out["abstract"] + " " + _collect_text(ab)).strip()
+    for sec in root.iter("sec"):
+        title_el = sec.find("title")
+        title = title_el.text if title_el is not None else ""
+        stype = sec.get("sec-type", "")
+        key = canonical_section(title) or canonical_section(stype.replace("-", " "))
+        if key is None:
+            continue
+        text = _collect_text(sec)
+        out[key] = (out.get(key, "") + " " + text).strip()
+    return out
+
+
+def sections_from_text(text):
+    lines = text.splitlines()
+    out, current = {}, "other"
+    for ln in lines:
+        key = canonical_section(ln.strip()) if len(ln.strip().split()) <= 6 else None
+        if key:
+            current = key
+            out.setdefault(current, "")
+            continue
+        out[current] = (out.get(current, "") + " " + ln).strip()
+    return {k: clean_text(v) for k, v in out.items() if v.strip()}
