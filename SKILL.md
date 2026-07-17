@@ -51,6 +51,27 @@ $P scripts/ingest_pdf.py     --pdf-dir <dir> --workdir <wd>
 `--oa-only` focuses on full-text-retrievable articles; drop it to include abstract-only
 hits too. `search_lit` logs `found N / kept M` to stderr — report that, don't hide it.
 
+### Recommended: assay-coverage probe (recall booster)
+
+Relevance-ranked search buries papers that used *rarer* assays (a target's top-N hits
+are dominated by its mainstream biology), so ITC / nanoDSF / FP / HTRF / BLI etc. get
+missed even when they exist. Run `probe_assays.py` to deliberately pull the papers that
+used each assay and merge them into the corpus, and to get a per-assay coverage table:
+
+```
+$P scripts/probe_assays.py --target <wd>/target.json --search <wd>/search.json \
+     --categories "Biophysics,Biochemistry" --per-term 3
+```
+
+- Omit `--categories` to probe the whole ontology (wet + dry).
+- The printed `coverage` map gives, per assay, `hit_count` = approximate number of
+  Europe PMC papers where the target co-occurs with that assay (a "has this been
+  reported?" signal — approximate, not a guarantee the assay was run on the target;
+  confirm from the fetched full text). `--per-term N` controls how many papers per
+  assay are merged into `search.json` for extraction.
+- Report the coverage table to the user — it is the direct answer to "which assays have
+  (and have NOT) been used for this target".
+
 ## Step C — Narrow (scripts)
 
 ```

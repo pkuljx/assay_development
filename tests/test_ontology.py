@@ -25,3 +25,24 @@ def test_match_terms_word_boundary_no_false_pk():
     ont = pc.load_ontology()
     hits = pc.match_terms("The peak area was integrated.", ont)  # must not match PK inside 'peak'
     assert "In Vivo PK" not in {h["canonical"] for h in hits}
+
+
+def test_biophysics_coverage():
+    ont = pc.load_ontology()
+    txt = ("Binding was assessed by ITC, nanoDSF on a Prometheus instrument, a thermal shift "
+           "assay (TSA), bio-layer interferometry (BLI) on Octet, SEC-MALS, native mass "
+           "spectrometry, and affinity selection mass spectrometry (ASMS).")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["Isothermal Titration Calorimetry", "nanoDSF", "Thermal Shift Assay (DSF/TSA)",
+                     "Bio-Layer Interferometry", "SEC-MALS", "Native Mass Spectrometry",
+                     "Affinity Selection Mass Spectrometry"]:
+        assert expected in canon, f"missing biophysics term: {expected}"
+
+
+def test_biochemistry_coverage():
+    ont = pc.load_ontology()
+    txt = ("Compounds were profiled in an FP assay (fluorescence polarization), an HTRF assay, "
+           "a TR-FRET binding assay, and an AlphaScreen counter-screen.")
+    canon = {h["canonical"] for h in pc.match_terms(txt, ont)}
+    for expected in ["Fluorescence Polarization", "HTRF", "TR-FRET", "AlphaScreen / AlphaLISA"]:
+        assert expected in canon, f"missing biochemistry term: {expected}"
