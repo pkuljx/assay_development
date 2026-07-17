@@ -40,3 +40,42 @@ def test_transitive_prereqs():
 def test_depths():
     d = bg.depths(list(NODES), EDGES)
     assert d["R"] == 1 and d["A"] == 2 and d["B"] == 3 and d["C"] == 3
+
+
+def test_earliest_and_critical_path():
+    wof = lambda n: bg.WEIGHTS[NODES[n]["timescale"]]
+    ef, es = bg.earliest_times(list(NODES), EDGES, wof)
+    # R(1) -> A(0.2) -> B(4):  ef[B] = 1 + 0.2 + 4 = 5.2 ; C branch shorter
+    assert round(ef["B"], 2) == 5.2
+    cp = bg.critical_path(list(NODES), EDGES, ef, wof)
+    assert cp == ["R", "A", "B"]
+
+
+def test_node_status_frontier():
+    preds = bg.predecessors(EDGES)
+    done = {"R"}
+    assert bg.node_status("R", preds, done) == "done"
+    assert bg.node_status("A", preds, done) == "ready"     # only prereq R is done
+    assert bg.node_status("B", preds, done) == "blocked"   # prereq A not done
+
+
+def test_build_graph_subset_scope():
+    db = pc.read_json(os.path.join(os.path.dirname(__file__), "..", "data", "assay_db.json"))
+    res = pc.read_json(os.path.join(os.path.dirname(__file__), "..", "data", "resources.json"))
+    plan = {"stages": [{"recommended": [{"method": "Free Energy Perturbation"}]}]}
+    g = bg.build_graph("subset", db, res, plan=plan)
+    ids = {n["id"] for n in g["nodes"]}
+    # FEP requires X-ray -> requires Recombinant protein production; all must be present, nothing else
+    assert "Free Energy Perturbation" in ids and "X-ray Crystallography" in ids and "Recombinant protein production" in ids
+    assert "In Vivo PK" not in ids  # unrelated method excluded from subset
+
+
+def test_build_graph_full_highlights_subset():
+    db = pc.read_json(os.path.join(os.path.dirname(__file__), "..", "data", "assay_db.json"))
+    res = pc.read_json(os.path.join(os.path.dirname(__file__), "..", "data", "resources.json"))
+    plan = {"stages": [{"recommended": [{"method": "Free Energy Perturbation"}]}]}
+    g = bg.build_graph("full", db, res, plan=plan)
+    assert len(g["nodes"]) == len(db) + len(res)
+    assert "Free Energy Perturbation" in g["highlight_subset"]
+    statuses = {n["id"]: n["status"] for n in g["nodes"]}
+    assert statuses["In Vivo PK"] == "out-of-scope"  # not in subset, no landscape

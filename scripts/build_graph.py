@@ -73,3 +73,153 @@ def depths(node_ids, edges):
     for n in topo_order(node_ids, edges):
         d[n] = 1 + max((d[p] for p in preds.get(n, [])), default=0)
     return d
+
+
+def weight_of(node):
+    return WEIGHTS.get(node.get("timescale"), 0.2)
+
+
+def weight_of_for(nodes):
+    return lambda nid: weight_of(nodes[nid])
+
+
+def earliest_times(node_ids, edges, wof):
+    preds = predecessors(edges)
+    ef, es = {}, {}
+    for n in topo_order(node_ids, edges):
+        start = max((ef[p] for p in preds.get(n, [])), default=0.0)
+        es[n] = start
+        ef[n] = start + wof(n)
+    return ef, es
+
+
+def critical_path(node_ids, edges, ef, wof):
+    if not node_ids:
+        return []
+    preds = predecessors(edges)
+    sink = max(node_ids, key=lambda n: ef[n])
+    path = [sink]
+    cur = sink
+    while preds.get(cur):
+        cur = max(preds[cur], key=lambda p: ef[p])
+        path.append(cur)
+    return list(reversed(path))
+
+
+def node_status(nid, preds, done_set):
+    if nid in done_set:
+        return "done"
+    ps = preds.get(nid, [])
+    if all(p in done_set for p in ps):
+        return "ready"
+    return "blocked"
+
+
+def _stage_idx(stages):
+    for i, s in enumerate(STAGE_ORDER):
+        if s in (stages or []):
+            return i
+    return len(STAGE_ORDER)  # resources / unstaged sort last
+
+
+def layout(nodes_meta, DX=200, DY=64):
+    by_layer = {}
+    for n in nodes_meta:
+        by_layer.setdefault(n["layer"], []).append(n)
+    for layer, group in by_layer.items():
+        group.sort(key=lambda n: (_stage_idx(n.get("_stages")), n["id"]))
+        for i, n in enumerate(group):
+            n["x"] = layer * DX + 40
+            n["y"] = i * DY + 40
+
+
+def _plan_methods(plan):
+    return [m["method"] for s in plan.get("stages", []) for m in s.get("recommended", [])] if plan else []
+
+
+def _done_set(cards):
+    out = set()
+    for c in cards or []:
+        m = c.get("method") or c.get("tool_name")
+        if m:
+            out.add(m.strip())
+    return out
+
+
+def build_graph(scope, assay_db, resources, plan=None, cards=None):
+    nodes = load_graph_nodes(assay_db, resources)
+    edges_all = build_edges(nodes)
+    topo_order(list(nodes), edges_all)  # raises on cycle
+    subset = None
+    if plan is not None:
+        pm = [m for m in _plan_methods(plan) if m in nodes]
+        subset = set(pm) | transitive_prereqs(pm, edges_all)
+    if scope == "subset":
+        assert subset is not None, "subset scope requires --plan"
+        keep = subset
+    else:
+        keep = set(nodes)
+    ids = [n for n in nodes if n in keep]
+    edges = [(a, b) for (a, b) in edges_all if a in keep and b in keep]
+    preds = predecessors(edges)
+    dep = depths(ids, edges)
+    wof = weight_of_for(nodes)
+    ef, es = earliest_times(ids, edges, wof)
+    cp = critical_path(ids, edges, ef, wof)
+    cp_pairs = set(zip(cp, cp[1:]))
+    done = _done_set(cards)
+    node_objs = []
+    for nid in ids:
+        v = nodes[nid]
+        st = node_status(nid, preds, done) if cards is not None else "unknown"
+        if scope == "full" and subset is not None and nid not in subset and st != "done":
+            st = "out-of-scope"
+        node_objs.append({"id": nid, "kind": v["kind"], "wet_dry": v["wet_dry"],
+                          "stage": (v["default_stages"] or [None])[0], "_stages": v["default_stages"],
+                          "depth": dep[nid], "layer": dep[nid] - 1, "dur_weeks": round(weight_of(v), 3),
+                          "earliest_start_weeks": round(es[nid], 3), "earliest_finish_weeks": round(ef[nid], 3),
+                          "critical": nid in cp, "status": st})
+    layout(node_objs)
+    for n in node_objs:
+        n.pop("_stages", None)
+    edge_objs = []
+    for a, b in edges:
+        sa = (nodes[a]["default_stages"] or [None])[0]
+        sb = (nodes[b]["default_stages"] or [None])[0]
+        edge_objs.append({"from": a, "to": b, "critical": (a, b) in cp_pairs,
+                          "cross_stage": bool(sa and sb and sa != sb)})
+    ready = [n["id"] for n in node_objs if n["status"] == "ready"]
+    blocked = [n["id"] for n in node_objs if n["status"] == "blocked"]
+    return {"scope": scope, "profile": (plan or {}).get("profile"),
+            "landscape_used": cards is not None, "nodes": node_objs, "edges": edge_objs,
+            "critical_path": cp, "critical_path_depth": max(dep.values()) if dep else 0,
+            "total_duration_weeks": round(max(ef.values()), 3) if ef else 0.0,
+            "highlight_subset": sorted(subset) if subset is not None else [],
+            "ready_frontier": ready, "blocked": blocked}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scope", choices=["full", "subset"], required=True)
+    ap.add_argument("--plan")
+    ap.add_argument("--cards")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    here = os.path.dirname(__file__)
+    db = pc.read_json(os.path.join(here, "..", "data", "assay_db.json"))
+    res = pc.read_json(os.path.join(here, "..", "data", "resources.json"))
+    plan = pc.read_json(a.plan) if a.plan and os.path.exists(a.plan) else None
+    cards = pc.read_json(a.cards) if a.cards and os.path.exists(a.cards) else None
+    if a.scope == "subset" and plan is None:
+        print("[build_graph] --scope subset requires --plan", file=sys.stderr)
+        sys.exit(2)
+    g = build_graph(a.scope, db, res, plan, cards)
+    print(json.dumps(g, ensure_ascii=False, indent=2))
+    if a.out:
+        pc.write_json(g, a.out)
+    print(f"[build_graph] scope={a.scope} nodes={len(g['nodes'])} edges={len(g['edges'])} "
+          f"critical_path_weeks={g['total_duration_weeks']} depth={g['critical_path_depth']}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
