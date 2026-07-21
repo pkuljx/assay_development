@@ -10,8 +10,8 @@
 
 ## Global Constraints
 
-- **Env:** run scripts with `/data/jinxin.liu/miniconda3/envs/skill/bin/python`.
-- **Location:** everything under `/data/jinxin.liu/skills/assay_development/`. Runtime artifacts (`plan.json`, `development_plan.html`) go to a caller `--workdir`, never the skill dir (already in `.gitignore`; add `plan.json`/`development_plan.html`).
+- **Env:** run scripts with `python`.
+- **Location:** everything under `<repo>/`. Runtime artifacts (`plan.json`, `development_plan.html`) go to a caller `--workdir`, never the skill dir (already in `.gitignore`; add `plan.json`/`development_plan.html`).
 - **Data references ontology:** every `canonical` used in `playbook.json` and every key in `assay_db.json` MUST exist in `data/ontology.json` (122 terms). Guaranteed by a consistency test.
 - **Field vocabularies (exact):** `wet_dry` ∈ {`wet`,`dry`}; `throughput`/`cost` ∈ {`low`,`medium`,`high`}; `timescale` ∈ {`hours`,`days`,`weeks`,`months`}; `priority` ∈ {`core`,`supporting`}.
 - **Stages (canonical order):** `Hit Identification`, `Hit Validation`, `MOA Validation`, `Lead Optimization`, `PCC`.
@@ -100,7 +100,7 @@ def test_db_entries_valid():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `/data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_assay_db.py -q`
+Run: `python -m pytest tests/test_assay_db.py -q`
 Expected: FAIL — `FileNotFoundError`/collection error (assay_db.json missing).
 
 - [ ] **Step 3: Author `data/assay_db.json`**
@@ -180,13 +180,13 @@ Write one entry per canonical in the Required-keys list. Schema (fill honestly p
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_assay_db.py -q`
+Run: `cd <repo> && python -m pytest tests/test_assay_db.py -q`
 Expected: 3 passed.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add data/assay_db.json tests/test_assay_db.py
 git commit -q -m "feat: assay_db knowledge base (wet/dry per-method attributes)" && echo COMMITTED
 ```
@@ -300,13 +300,13 @@ def test_playbook_methods_exist_in_ontology_and_db():
 
 - [ ] **Step 3: Run tests**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_assay_db.py -q`
+Run: `cd <repo> && python -m pytest tests/test_assay_db.py -q`
 Expected: 5 passed (3 from Task 1 + 2 new). If a playbook method is missing from `assay_db.json`, add it and re-run.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add data/playbook.json tests/test_assay_db.py
 git commit -q -m "feat: playbook (6 profiles x 5 stages) + consistency tests" && echo COMMITTED
 ```
@@ -375,7 +375,7 @@ def test_profile_switch_changes_recommendations():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `/data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_recommend.py -q`
+Run: `python -m pytest tests/test_recommend.py -q`
 Expected: FAIL — `ModuleNotFoundError: No module named 'recommend'`.
 
 - [ ] **Step 3: Write `scripts/recommend.py`**
@@ -471,13 +471,13 @@ if __name__ == "__main__":
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_recommend.py -q`
+Run: `cd <repo> && python -m pytest tests/test_recommend.py -q`
 Expected: 4 passed.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/recommend.py tests/test_recommend.py
 git commit -q -m "feat: recommend engine (profile resolution + gap analysis)" && echo COMMITTED
 ```
@@ -583,8 +583,8 @@ if __name__ == "__main__":
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P scripts/render_plan.py --plan tests/fixtures/sample_plan.json --out /tmp/plan.html
 grep -c "Cellular Degradation" /tmp/plan.html && grep -c "gap" /tmp/plan.html && grep -c "reported" /tmp/plan.html
 $P -c "import re,json; t=open('/tmp/plan.html').read(); json.loads(re.search(r'const PLAN = (\{.*?\});',t,re.S).group(1)); print('embedded JSON OK')"
@@ -594,7 +594,7 @@ Expected: greps ≥1; `embedded JSON OK`.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add assets/plan_template.html scripts/render_plan.py tests/fixtures/sample_plan.json
 git commit -q -m "feat: development-plan HTML template + render_plan" && echo COMMITTED
 ```
@@ -646,8 +646,8 @@ Antibody/biologic/peptide modalities are not covered yet.
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-/data/jinxin.liu/miniconda3/envs/skill/bin/python - <<'PY'
+cd <repo>
+python - <<'PY'
 t=open("SKILL.md").read()
 assert "Phase 2 — Recommendation & Roadmap" in t
 assert "recommend.py" in t and "render_plan.py" in t
@@ -660,7 +660,7 @@ Expected: `SKILL.md Phase 2 OK`.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add SKILL.md
 git commit -q -m "docs: SKILL.md Phase 2 recommendation workflow" && echo COMMITTED
 ```
@@ -702,8 +702,8 @@ Append to `evals/evals.json` a `"phase2"` block (valid JSON — merge into the e
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 WD=/tmp/nek7_env2; rm -rf $WD; mkdir -p $WD
 $P scripts/expand_target.py --query NEK7 --out $WD/target.json >/dev/null 2>&1
 $P scripts/recommend.py --modality "molecular glue" --mechanism degrader --target $WD/target.json --out $WD/plan_degrader.json 2>&1 | grep recommend
@@ -715,8 +715,8 @@ Expected: stderr `profile=degrader ... gaps=<all>`; prints `True`.
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 WD=/tmp/nek7_env2
 cat > $WD/cards.json <<'JSON'
 [{"type":"experiment","method":"Surface Plasmon Resonance"},
@@ -738,13 +738,13 @@ Expected: `done includes SPR/Kinase/Cryo-EM/X-ray: True`; `landscape_used: True 
 
 - [ ] **Step 4: Full test suite green**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/ -q`
+Run: `cd <repo> && python -m pytest tests/ -q`
 Expected: all tests pass (Env1 + Env2).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add evals/evals.json
 git commit -q -m "test: Env2 evals + end-to-end NEK7 (degrader gaps, inhibitor done)" && echo COMMITTED
 ```

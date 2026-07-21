@@ -22,13 +22,15 @@ pre-narrowed snippets — never read full papers.
 
 ## Environment
 
-Run every script with the `skill` conda env interpreter:
+Run the scripts with a Python that has the dependencies (biopython, lxml, pymupdf, pytest).
+Activate your environment, then set `PY` to its interpreter (defaults to `python`):
 
 ```
-/data/jinxin.liu/miniconda3/envs/skill/bin/python <script> ...
+export PY="${PY:-python}"        # or: export PY=/path/to/your/env/bin/python
+$PY <script> ...
 ```
 
-Pick a working directory for artifacts (e.g. `MG/<TARGET>_assay/` or `/tmp/<TARGET>_assay`);
+Pick a working directory for artifacts (e.g. `<TARGET>_assay/` or `/tmp/<TARGET>_assay`);
 pass it as `--workdir`. Never write artifacts into the skill directory.
 
 ## Step A — Intake
@@ -40,7 +42,7 @@ gene symbols (e.g. `NEK7`) proceed directly.
 ## Step B — Expand + search + fetch (scripts)
 
 ```
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+P="${PY:-python}"
 $P scripts/expand_target.py  --query <TARGET> --out <wd>/target.json
 $P scripts/search_lit.py     --target <wd>/target.json --retmax 40 --oa-only --out <wd>/search.json
 $P scripts/fetch_fulltext.py --search <wd>/search.json --workdir <wd>

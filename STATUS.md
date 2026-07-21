@@ -8,8 +8,8 @@ and a passing test suite. House style follows `cadd-target-assessment`: determin
 scripts produce reproducible JSON hard data; Claude does the semantic judgment; outputs are
 self-contained HTML reports.
 
-- **Location:** `/data/jinxin.liu/skills/assay_development/`
-- **Env:** conda env `skill` (`/data/jinxin.liu/miniconda3/envs/skill/bin/python`) — biopython, lxml, pymupdf, pytest
+- **Location:** this repository (`assay_development/`)
+- **Env:** a Python env with biopython, lxml, pymupdf, pytest — set `$PY` to its interpreter (or activate it and use `python`)
 - **State:** 18 scripts, 5 data/ontology files, **61 tests passing**, 35 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
 
 ---
@@ -159,7 +159,7 @@ assay_development/
 ## How to run (quick reference)
 
 ```
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+P="${PY:-python}"
 WD=runs/<TARGET>
 # Phase 1
 $P scripts/expand_target.py --query <TARGET> --out $WD/target.json

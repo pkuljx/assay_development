@@ -10,8 +10,8 @@
 
 ## Global Constraints
 
-- **Env:** run scripts with `/data/jinxin.liu/miniconda3/envs/skill/bin/python`.
-- **Location:** everything under `/data/jinxin.liu/skills/assay_development/`. Runtime artifacts (`graph.json`, `dependency_graph.html`) go to a caller `--workdir`; add them to `.gitignore`.
+- **Env:** run scripts with `python`.
+- **Location:** everything under `<repo>/`. Runtime artifacts (`graph.json`, `dependency_graph.html`) go to a caller `--workdir`; add them to `.gitignore`.
 - **DAG invariant:** the prerequisite graph must be acyclic; `build_graph.py` detects cycles and exits non-zero listing offending nodes.
 - **Duration weights (weeks):** `hours=0.02, days=0.2, weeks=1, months=4`.
 - **Node status values:** `done` | `ready` | `blocked` | `out-of-scope` | `unknown` (unknown = no `--cards`).
@@ -88,7 +88,7 @@ def test_resource_nodes_are_actually_used():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `/data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_resources.py -q`
+Run: `python -m pytest tests/test_resources.py -q`
 Expected: FAIL — `FileNotFoundError` (resources.json missing).
 
 - [ ] **Step 3: Create `data/resources.json`**
@@ -118,8 +118,8 @@ Apply exactly these prerequisite changes (leave all other fields unchanged):
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P -c "import json; json.load(open('data/assay_db.json')); json.load(open('data/resources.json')); print('json ok')"
 $P -m pytest tests/test_resources.py tests/test_assay_db.py -q
 ```
@@ -128,7 +128,7 @@ Expected: `json ok`; all pass (resources valid + used; assay_db still consistent
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add data/resources.json data/assay_db.json tests/test_resources.py
 git commit -q -m "feat: resource/enabling nodes + wire cross-stage prerequisites" && echo COMMITTED
 ```
@@ -196,7 +196,7 @@ def test_depths():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `/data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_build_graph.py -q`
+Run: `python -m pytest tests/test_build_graph.py -q`
 Expected: FAIL — `ModuleNotFoundError: No module named 'build_graph'`.
 
 - [ ] **Step 3: Write the primitives in `scripts/build_graph.py`**
@@ -282,13 +282,13 @@ def depths(node_ids, edges):
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_build_graph.py -q`
+Run: `cd <repo> && python -m pytest tests/test_build_graph.py -q`
 Expected: 5 passed.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/build_graph.py tests/test_build_graph.py
 git commit -q -m "feat: graph primitives (edges, topo, cycle, depth, subset closure)" && echo COMMITTED
 ```
@@ -354,7 +354,7 @@ def test_build_graph_full_highlights_subset():
 
 - [ ] **Step 2: Run to verify the new tests fail**
 
-Run: `/data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_build_graph.py -q`
+Run: `python -m pytest tests/test_build_graph.py -q`
 Expected: FAIL — `AttributeError: module 'build_graph' has no attribute 'earliest_times'`.
 
 - [ ] **Step 3: Append metrics + assembly + CLI to `scripts/build_graph.py`**
@@ -512,13 +512,13 @@ if __name__ == "__main__":
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_build_graph.py -q`
+Run: `cd <repo> && python -m pytest tests/test_build_graph.py -q`
 Expected: 9 passed (5 from Task 2 + 4 new).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/build_graph.py tests/test_build_graph.py
 git commit -q -m "feat: critical path (duration) + status frontier + layout + build_graph CLI" && echo COMMITTED
 ```
@@ -652,8 +652,8 @@ if __name__ == "__main__":
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P scripts/render_graph.py --graph tests/fixtures/sample_graph.json --out /tmp/graph.html
 grep -c "Ubiquitination Assay" /tmp/graph.html && grep -c "<svg" /tmp/graph.html && grep -c "critical" /tmp/graph.html
 $P -c "import re,json; t=open('/tmp/graph.html').read(); json.loads(re.search(r'const G = (\{.*?\});',t,re.S).group(1)); print('embedded JSON OK')"
@@ -663,7 +663,7 @@ Expected: greps ≥1; `embedded JSON OK`.
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add assets/graph_template.html scripts/render_graph.py tests/fixtures/sample_graph.json
 git commit -q -m "feat: dependency-graph SVG template + render_graph" && echo COMMITTED
 ```
@@ -703,8 +703,8 @@ Views: `subset` (focused), `full` (whole library), `full --plan` (library with s
 
 Edit the `## Scope` paragraph to add Phase 3 to "In scope" and remove "knowledge-graph construction" from "Out of scope". Then run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-/data/jinxin.liu/miniconda3/envs/skill/bin/python - <<'PY'
+cd <repo>
+python - <<'PY'
 t=open("SKILL.md").read()
 assert "Phase 3 — Dependency Graph & Critical Path" in t
 assert "build_graph.py" in t and "render_graph.py" in t
@@ -717,7 +717,7 @@ Expected: `SKILL.md Phase 3 OK`.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add SKILL.md
 git commit -q -m "docs: SKILL.md Phase 3 dependency-graph workflow" && echo COMMITTED
 ```
@@ -750,8 +750,8 @@ git commit -q -m "docs: SKILL.md Phase 3 dependency-graph workflow" && echo COMM
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 WD=/tmp/nek7_env3; rm -rf $WD; mkdir -p $WD
 $P scripts/expand_target.py --query NEK7 --out $WD/target.json >/dev/null 2>&1
 $P scripts/recommend.py --modality "molecular glue" --mechanism degrader --target $WD/target.json --out $WD/plan.json >/dev/null 2>&1
@@ -773,8 +773,8 @@ Expected: both chain checks `True`; cross_stage edges ≥1; `total_duration_week
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 WD=/tmp/nek7_env3
 cat > $WD/cards.json <<'JSON'
 [{"type":"experiment","method":"Recombinant protein production"},
@@ -799,13 +799,13 @@ Expected: `X-ray done: True`; FEP status `ready` (its only prereq X-ray is done)
 
 - [ ] **Step 4: Full test suite green**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/ -q`
+Run: `cd <repo> && python -m pytest tests/ -q`
 Expected: all tests pass (Env1 + Env2 + Env3).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add evals/evals.json
 git commit -q -m "test: Env3 evals + end-to-end NEK7 (subset graph, critical path, frontier)" && echo COMMITTED
 ```

@@ -2,7 +2,7 @@
 
 - **Date:** 2026-07-17
 - **Skill name:** `assay-development`
-- **Location:** `/data/jinxin.liu/skills/assay_development/`
+- **Location:** `<repo>/`
 - **Status:** Approved (design), pending implementation plan
 - **Validation target:** NEK7
 

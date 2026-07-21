@@ -2,7 +2,7 @@
 
 - **Date:** 2026-07-17
 - **Skill:** `assay-development` (same skill; Environment 2)
-- **Location:** `/data/jinxin.liu/skills/assay_development/`
+- **Location:** `<repo>/`
 - **Status:** Approved (design), pending implementation plan
 - **Validation target:** NEK7
 - **Depends on:** Environment 1 (literature mining → `cards.json` landscape) — *optional* input

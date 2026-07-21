@@ -2,7 +2,7 @@
 
 - **Date:** 2026-07-17
 - **Skill:** `assay-development` (same skill; Environment 3)
-- **Location:** `/data/jinxin.liu/skills/assay_development/`
+- **Location:** `<repo>/`
 - **Status:** Approved (design), pending implementation plan
 - **Validation target:** NEK7
 - **Depends on:** Environment 2 (`assay_db.json` prerequisites, `plan.json`) required; Environment 1 (`cards.json`) optional.

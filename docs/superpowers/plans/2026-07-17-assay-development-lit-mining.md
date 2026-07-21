@@ -10,8 +10,8 @@
 
 ## Global Constraints
 
-- **Env:** all Python runs in conda env `skill` — interpreter `/data/jinxin.liu/miniconda3/envs/skill/bin/python`. Create it in Task 1.
-- **Location:** everything lives under `/data/jinxin.liu/skills/assay_development/`. Runtime artifacts go to a caller-supplied `--workdir`, never into the skill dir.
+- **Env:** all Python runs in conda env `skill` — interpreter `python`. Create it in Task 1.
+- **Location:** everything lives under `<repo>/`. Runtime artifacts go to a caller-supplied `--workdir`, never into the skill dir.
 - **Dependencies:** only `biopython`, `lxml`, `pymupdf`, `pytest`. Everything else is stdlib. No `requests`.
 - **Scripts print JSON to stdout** and accept `--out <file>` (and `--workdir` where relevant) to also save. Mirror `cadd-target-assessment` CLI shape.
 - **No silent truncation:** any capping (article count, etc.) must be logged to stderr as `found N / kept M`.
@@ -44,32 +44,32 @@
 
 **Files:**
 - Create: conda env `skill`
-- Create: `/data/jinxin.liu/skills/assay_development/.gitignore`
+- Create: `<repo>/.gitignore`
 - Create: dir skeleton `scripts/`, `data/`, `assets/`, `evals/`, `tests/`, `tests/fixtures/`
 
 **Interfaces:**
 - Consumes: nothing
-- Produces: the `skill` interpreter at `/data/jinxin.liu/miniconda3/envs/skill/bin/python` with `Bio`, `lxml`, `fitz`, `pytest` importable; the directory skeleton.
+- Produces: the `skill` interpreter at `python` with `Bio`, `lxml`, `fitz`, `pytest` importable; the directory skeleton.
 
 - [ ] **Step 1: Create the conda env and install dependencies**
 
 ```bash
 conda create -y -n skill python=3.11
-/data/jinxin.liu/miniconda3/envs/skill/bin/python -m pip install biopython lxml pymupdf pytest
+python -m pip install biopython lxml pymupdf pytest
 ```
 
 - [ ] **Step 2: Verify all imports resolve**
 
 Run:
 ```bash
-/data/jinxin.liu/miniconda3/envs/skill/bin/python -c "import Bio, lxml, fitz, pytest; print('Bio', Bio.__version__); print('fitz', fitz.__doc__.splitlines()[0] if fitz.__doc__ else 'ok'); print('OK')"
+python -c "import Bio, lxml, fitz, pytest; print('Bio', Bio.__version__); print('fitz', fitz.__doc__.splitlines()[0] if fitz.__doc__ else 'ok'); print('OK')"
 ```
 Expected: prints a Biopython version, a PyMuPDF line, and `OK` — no ImportError.
 
 - [ ] **Step 3: Create directory skeleton and .gitignore**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 mkdir -p scripts data assets evals tests/fixtures
 printf '%s\n' '__pycache__/' '*.pyc' '.pytest_cache/' '# runtime artifacts (should be written to an external --workdir, never committed)' 'corpus/' 'snippets/' 'target.json' 'search.json' 'tools_raw.json' 'cards.json' 'cards.csv' 'landscape.html' > .gitignore
 ```
@@ -78,7 +78,7 @@ printf '%s\n' '__pycache__/' '*.pyc' '.pytest_cache/' '# runtime artifacts (shou
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git init -q
 git add .gitignore workflow.md docs/
 git commit -q -m "chore: init assay-development skill repo + skeleton" && echo COMMITTED
@@ -87,7 +87,7 @@ Expected: prints `COMMITTED`. (workflow.md and the design/plan docs get tracked;
 
 - [ ] **Step 5: Confirm skeleton exists**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && ls -d scripts data assets evals tests tests/fixtures && echo SKELETON_OK`
+Run: `cd <repo> && ls -d scripts data assets evals tests tests/fixtures && echo SKELETON_OK`
 Expected: lists all six dirs and prints `SKELETON_OK`.
 
 ---
@@ -138,7 +138,7 @@ def test_http_get_json_live_uniprot():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_common_core.py -q`
+Run: `cd <repo> && python -m pytest tests/test_common_core.py -q`
 Expected: FAIL — `ModuleNotFoundError: No module named 'playbook_common'` (file not created yet).
 
 - [ ] **Step 3: Write minimal implementation**
@@ -207,13 +207,13 @@ def clean_text(s):
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_common_core.py -q`
+Run: `cd <repo> && python -m pytest tests/test_common_core.py -q`
 Expected: 4 passed (the live UniProt test requires network; if offline, run `-k "not live"` and note it).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/playbook_common.py tests/test_common_core.py
 git commit -q -m "feat: playbook_common HTTP + JSON + text helpers" && echo COMMITTED
 ```
@@ -285,7 +285,7 @@ def test_sections_from_text_flat():
 
 - [ ] **Step 3: Run test to verify it fails**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_sections.py -q`
+Run: `cd <repo> && python -m pytest tests/test_sections.py -q`
 Expected: FAIL — `AttributeError: module 'playbook_common' has no attribute 'canonical_section'`.
 
 - [ ] **Step 4: Append implementation to `scripts/playbook_common.py`**
@@ -352,13 +352,13 @@ def sections_from_text(text):
 
 - [ ] **Step 5: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_sections.py -q`
+Run: `cd <repo> && python -m pytest tests/test_sections.py -q`
 Expected: 3 passed.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/playbook_common.py tests/test_sections.py tests/fixtures/sample_jats.xml
 git commit -q -m "feat: JATS + flat-text section splitters" && echo COMMITTED
 ```
@@ -440,7 +440,7 @@ def test_match_terms_word_boundary_no_false_pk():
 
 - [ ] **Step 3: Run test to verify it fails**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_ontology.py -q`
+Run: `cd <repo> && python -m pytest tests/test_ontology.py -q`
 Expected: FAIL — `AttributeError: ... has no attribute 'load_ontology'`.
 
 - [ ] **Step 4: Append loader + matcher to `scripts/playbook_common.py`**
@@ -490,13 +490,13 @@ def match_terms(text, ontology, window_chars=280):
 
 - [ ] **Step 5: Run tests to verify they pass**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_ontology.py -q`
+Run: `cd <repo> && python -m pytest tests/test_ontology.py -q`
 Expected: 3 passed.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add data/ontology.json scripts/playbook_common.py tests/test_ontology.py
 git commit -q -m "feat: ontology vocabulary + loader/matcher" && echo COMMITTED
 ```
@@ -579,13 +579,13 @@ if __name__ == "__main__":
 
 - [ ] **Step 2: Verify live on NEK7**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python scripts/expand_target.py --query NEK7`
+Run: `cd <repo> && python scripts/expand_target.py --query NEK7`
 Expected: JSON with `"gene":"NEK7"`, `"uniprot":"Q8TDX7"`, `protein_names` containing "Nek7", `synonyms` including "NIMA-related kinase 7", and a non-empty `query` string.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/expand_target.py
 git commit -q -m "feat: expand_target synonym expansion + query builder" && echo COMMITTED
 ```
@@ -661,8 +661,8 @@ if __name__ == "__main__":
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P scripts/expand_target.py --query NEK7 --out /tmp/nek7_target.json >/dev/null
 $P scripts/search_lit.py --target /tmp/nek7_target.json --retmax 10 --oa-only --out /tmp/nek7_search.json
 ```
@@ -671,7 +671,7 @@ Expected: stderr logs `found <big N> / kept 10`; JSON `articles` has 10 entries,
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/search_lit.py
 git commit -q -m "feat: search_lit Europe PMC search" && echo COMMITTED
 ```
@@ -742,8 +742,8 @@ if __name__ == "__main__":
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 rm -rf /tmp/nek7wd && mkdir -p /tmp/nek7wd
 $P scripts/fetch_fulltext.py --search /tmp/nek7_search.json --workdir /tmp/nek7wd --limit 10
 ls /tmp/nek7wd/corpus | head
@@ -761,7 +761,7 @@ Expected: `corpus/` has ~10 JSON files; `articles_with_methods_fulltext` ≥ 1 (
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/fetch_fulltext.py
 git commit -q -m "feat: fetch_fulltext OA full text -> sectioned corpus" && echo COMMITTED
 ```
@@ -827,10 +827,10 @@ if __name__ == "__main__":
 
 Run (uses one PDF from the MG project as a smoke test; substitute any PDF):
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 mkdir -p /tmp/pdftest
-SRC=$(find /data/jinxin.liu -maxdepth 4 -name '*.pdf' 2>/dev/null | head -1)
+SRC=$(find "$HOME" -maxdepth 4 -name '*.pdf' 2>/dev/null | head -1)
 echo "using: $SRC"; cp "$SRC" /tmp/pdftest/ 2>/dev/null
 $P scripts/ingest_pdf.py --pdf-dir /tmp/pdftest --workdir /tmp/nek7wd
 ```
@@ -839,7 +839,7 @@ Expected: prints `ingested 1`; a new `corpus/pdf_*.json` exists with non-empty `
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/ingest_pdf.py
 git commit -q -m "feat: ingest_pdf local PDFs -> corpus" && echo COMMITTED
 ```
@@ -877,7 +877,7 @@ def test_extract_github_urls_dedup_and_clean():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_github_url.py -q`
+Run: `cd <repo> && python -m pytest tests/test_github_url.py -q`
 Expected: FAIL — `ModuleNotFoundError`/`AttributeError` (script not created).
 
 - [ ] **Step 3: Write the script**
@@ -947,15 +947,15 @@ if __name__ == "__main__":
 
 - [ ] **Step 4: Run unit test to verify it passes**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/test_github_url.py -q`
+Run: `cd <repo> && python -m pytest tests/test_github_url.py -q`
 Expected: 1 passed.
 
 - [ ] **Step 5: Verify live on the NEK7 corpus**
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P scripts/narrow_methods.py --workdir /tmp/nek7wd
 $P - <<'PY'
 import json, glob, collections
@@ -970,7 +970,7 @@ Expected: `total_hits` > 0; top mentions include plausible NEK7 methods (e.g. X-
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/narrow_methods.py tests/test_github_url.py
 git commit -q -m "feat: narrow_methods ontology snippets + github url extraction" && echo COMMITTED
 ```
@@ -1074,8 +1074,8 @@ if __name__ == "__main__":
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P scripts/mine_github.py --repos https://github.com/gcorso/DiffDock
 ```
 Expected: JSON with `tool_name:"DiffDock"`, a `license` (e.g. "MIT"), `language:"Python"`, an integer `stars`, and a non-empty `readme_excerpt`. (Unauthenticated GitHub allows 60 req/h; if rate-limited, set `GITHUB_TOKEN` and retry.)
@@ -1083,7 +1083,7 @@ Expected: JSON with `tool_name:"DiffDock"`, a `license` (e.g. "MIT"), `language:
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add scripts/mine_github.py
 git commit -q -m "feat: mine_github repo metadata resolver" && echo COMMITTED
 ```
@@ -1185,8 +1185,8 @@ if __name__ == "__main__":
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 $P scripts/render_report.py --cards tests/fixtures/sample_cards.json --out /tmp/landscape.html
 grep -c "DiffDock" /tmp/landscape.html && grep -c "X-ray Crystallography" /tmp/landscape.html && grep -c "abstract only" /tmp/landscape.html
 ```
@@ -1195,7 +1195,7 @@ Expected: each grep prints ≥1 (tool, assay, and the abstract-only flag all ren
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add assets/report_template.html scripts/render_report.py tests/fixtures/sample_cards.json
 git commit -q -m "feat: HTML landscape template + render_report" && echo COMMITTED
 ```
@@ -1233,7 +1233,7 @@ description: >-
 
 ## Environment
 Run every script with the `skill` conda env interpreter:
-`/data/jinxin.liu/miniconda3/envs/skill/bin/python <script> ...`
+`python <script> ...`
 Pick a working directory for artifacts (e.g. `MG/<TARGET>_assay/`); pass it as `--workdir`.
 
 ## Step A — Intake
@@ -1286,8 +1286,8 @@ Flatten experiment cards to CSV columns: target,method,category,level,stage,purp
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-/data/jinxin.liu/miniconda3/envs/skill/bin/python - <<'PY'
+cd <repo>
+python - <<'PY'
 import re
 t=open("SKILL.md").read()
 fm=re.match(r"^---\n(.*?)\n---\n", t, re.S)
@@ -1302,7 +1302,7 @@ Expected: `SKILL.md frontmatter OK`.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add SKILL.md
 git commit -q -m "feat: SKILL.md workflow + extraction spec" && echo COMMITTED
 ```
@@ -1351,8 +1351,8 @@ git commit -q -m "feat: SKILL.md workflow + extraction spec" && echo COMMITTED
 
 Run:
 ```bash
-cd /data/jinxin.liu/skills/assay_development
-P=/data/jinxin.liu/miniconda3/envs/skill/bin/python
+cd <repo>
+P=python
 WD=/tmp/nek7_e2e; rm -rf $WD; mkdir -p $WD
 $P scripts/expand_target.py --query NEK7 --out $WD/target.json
 $P scripts/search_lit.py --target $WD/target.json --retmax 25 --oa-only --out $WD/search.json
@@ -1366,13 +1366,13 @@ Expected: every script exits 0; `$WD/snippets/` populated; stderr shows found/ke
 
 - [ ] **Step 3: Full pytest suite green**
 
-Run: `cd /data/jinxin.liu/skills/assay_development && /data/jinxin.liu/miniconda3/envs/skill/bin/python -m pytest tests/ -q`
+Run: `cd <repo> && python -m pytest tests/ -q`
 Expected: all tests pass (the one live UniProt test needs network).
 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /data/jinxin.liu/skills/assay_development
+cd <repo>
 git add evals/evals.json
 git commit -q -m "test: evals + end-to-end NEK7 acceptance" && echo COMMITTED
 ```
