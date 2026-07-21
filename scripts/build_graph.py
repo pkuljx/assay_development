@@ -137,12 +137,19 @@ def _plan_methods(plan):
     return [m["method"] for s in plan.get("stages", []) for m in s.get("recommended", [])] if plan else []
 
 
-def _done_set(cards):
+def _done_set(cards, alias_index=None):
+    # node ids are canonical names, so credit each card both raw and (when it resolves)
+    # in canonical form, letting synonym-named cards ("SPR") mark canonical nodes done.
     out = set()
     for c in cards or []:
         m = c.get("method") or c.get("tool_name")
-        if m:
-            out.add(m.strip())
+        if not m:
+            continue
+        out.add(m.strip())
+        if alias_index:
+            canon = pc.canonicalize(m, alias_index)
+            if canon:
+                out.add(canon)
     return out
 
 
@@ -167,7 +174,7 @@ def build_graph(scope, assay_db, resources, plan=None, cards=None):
     ef, es = earliest_times(ids, edges, wof)
     cp = critical_path(ids, edges, ef, wof)
     cp_pairs = set(zip(cp, cp[1:]))
-    done = _done_set(cards)
+    done = _done_set(cards, pc.build_alias_index() if cards is not None else None)
     node_objs = []
     for nid in ids:
         v = nodes[nid]

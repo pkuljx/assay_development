@@ -154,6 +154,61 @@ def _compile_ontology(ontology):
     return compiled
 
 
+# ---------------------------------------------------------------------------
+# Alias normalization: any known synonym -> canonical method name
+# ---------------------------------------------------------------------------
+# Regex metacharacters that mean an alias can't be reduced to a plain literal.
+_REGEX_META = set(r"\+*?[](){}|^$.")
+
+
+def _alias_to_literal(alias):
+    """Reduce an ontology alias to a plain literal lookup key, or None if it is a
+    regex fragment that can't be safely literalized. Word-boundary markers (\\b, \\B)
+    are stripped first since they carry no literal content."""
+    s = alias.replace(r"\b", "").replace(r"\B", "")
+    if any(ch in _REGEX_META for ch in s):
+        return None
+    s = s.strip()
+    return s.lower() or None
+
+
+def build_alias_index(ontology=None):
+    """Build a {lowercased-name -> canonical} index from the ontology.
+
+    Canonical names always resolve to themselves. Aliases are added on top, but an
+    alias that would collide with a *different* canonical is dropped (ambiguous),
+    so a synonym never silently resolves to the wrong method."""
+    ontology = ontology or load_ontology()
+    index, canon_self, ambiguous = {}, set(), set()
+    # pass 1: canonical names (authoritative, never overridden by an alias)
+    for term in ontology:
+        key = term["canonical"].strip().lower()
+        index[key] = term["canonical"]
+        canon_self.add(key)
+    # pass 2: aliases
+    for term in ontology:
+        canon = term["canonical"]
+        for alias in term.get("aliases", []):
+            lit = _alias_to_literal(alias)
+            if not lit or lit in canon_self:
+                continue  # unusable, or already an authoritative canonical key
+            if lit in index and index[lit] != canon:
+                ambiguous.add(lit)
+            else:
+                index[lit] = canon
+    for lit in ambiguous:
+        index.pop(lit, None)
+    return index
+
+
+def canonicalize(name, alias_index):
+    """Resolve a free-text method/tool name to its canonical form via the alias index,
+    or None if it doesn't resolve (caller may then fall back to a raw compare)."""
+    if not name:
+        return None
+    return alias_index.get(name.strip().lower())
+
+
 def match_terms(text, ontology, window_chars=280):
     text = clean_text(text)
     hits, seen = [], set()

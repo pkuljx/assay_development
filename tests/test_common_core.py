@@ -17,6 +17,46 @@ def test_json_roundtrip(tmp_path):
     assert pc.read_json(str(p)) == {"k": [1, 2]}
 
 
+def test_canonicalize_alias_to_canonical():
+    idx = pc.build_alias_index()
+    assert pc.canonicalize("SPR", idx) == "Surface Plasmon Resonance"
+    assert pc.canonicalize("Biacore", idx) == "Surface Plasmon Resonance"
+    # canonical resolves to itself, case-insensitively
+    assert pc.canonicalize("surface plasmon resonance", idx) == "Surface Plasmon Resonance"
+    assert pc.canonicalize("Cryo-EM", idx) == "Cryo-EM"
+    # regex-fragment alias reduced to a literal (\\bTSA\\b -> tsa)
+    assert pc.canonicalize("TSA", idx) == "Thermal Shift Assay (DSF/TSA)"
+
+
+def test_canonicalize_unknown_returns_none():
+    idx = pc.build_alias_index()
+    assert pc.canonicalize("totally unknown assay", idx) is None
+    assert pc.canonicalize("", idx) is None
+    assert pc.canonicalize(None, idx) is None
+
+
+def test_build_alias_index_drops_ambiguous_alias():
+    onto = [
+        {"canonical": "Method A", "aliases": ["shared", "a-only"], "category": "X", "level": "Protein"},
+        {"canonical": "Method B", "aliases": ["shared", "b-only"], "category": "X", "level": "Protein"},
+    ]
+    idx = pc.build_alias_index(onto)
+    assert pc.canonicalize("shared", idx) is None          # ambiguous -> dropped
+    assert pc.canonicalize("a-only", idx) == "Method A"    # unambiguous alias kept
+    assert pc.canonicalize("b-only", idx) == "Method B"
+    assert pc.canonicalize("Method A", idx) == "Method A"  # canonical always resolves
+
+
+def test_canonical_name_not_overridden_by_alias():
+    # if one method's alias literal equals another's canonical, the canonical wins
+    onto = [
+        {"canonical": "TR-FRET", "aliases": [], "category": "X", "level": "Protein"},
+        {"canonical": "Other", "aliases": ["TR-FRET"], "category": "X", "level": "Protein"},
+    ]
+    idx = pc.build_alias_index(onto)
+    assert pc.canonicalize("TR-FRET", idx) == "TR-FRET"
+
+
 def test_http_get_json_live_uniprot():
     # live smoke test; network required
     d = pc.http_get_json(

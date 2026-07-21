@@ -29,18 +29,26 @@ def resolve_profile(modality, mechanism, profiles):
     return "_default"
 
 
-def landscape_methods(cards):
+def landscape_methods(cards, alias_index=None):
+    """Set of lowercased landscape method names for done-matching. Each card name is
+    added raw (no-regression) and, when it resolves through the alias index, also in its
+    canonical form — so a card saying "SPR"/"Biacore" credits "Surface Plasmon Resonance"."""
     out = set()
     for c in cards or []:
         m = c.get("method") or c.get("tool_name")
-        if m:
-            out.add(m.strip().lower())
+        if not m:
+            continue
+        out.add(m.strip().lower())
+        if alias_index:
+            canon = pc.canonicalize(m, alias_index)
+            if canon:
+                out.add(canon.strip().lower())
     return out
 
 
-def build_plan(profile_key, playbook, db, target=None, cards=None):
+def build_plan(profile_key, playbook, db, target=None, cards=None, alias_index=None):
     prof = playbook["profiles"][profile_key]
-    done_set = landscape_methods(cards)
+    done_set = landscape_methods(cards, alias_index)
     stages, total, done, gaps = [], 0, 0, 0
     for stage in STAGE_ORDER:
         rec = prof["stages"][stage]
@@ -77,7 +85,8 @@ def main():
     profile = resolve_profile(a.modality, a.mechanism, playbook["profiles"])
     cards = pc.read_json(a.cards) if a.cards and os.path.exists(a.cards) else None
     target = pc.read_json(a.target) if a.target and os.path.exists(a.target) else None
-    plan = build_plan(profile, playbook, db, target, cards)
+    alias_index = pc.build_alias_index()
+    plan = build_plan(profile, playbook, db, target, cards, alias_index)
     print(json.dumps(plan, ensure_ascii=False, indent=2))
     if a.out:
         pc.write_json(plan, a.out)
