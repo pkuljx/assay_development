@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Flow Scheme — __TARGET__</title>
+<style>
+ body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1200px;color:#1a1a1a;padding:0 1rem;background:#fff}
+ h1{font-size:1.6rem;margin-bottom:.2rem} .sub{color:#555;margin:.2rem 0}
+ .banner{background:#eef;border:1px solid #ccd;padding:.6rem .8rem;border-radius:6px;margin:.8rem 0}
+ .legend{margin:.4rem 0 1rem;font-size:12px;color:#444}
+ .legend .badge{margin-right:.5rem}
+ .stage{margin:1rem 0}
+ .stage h2{font-size:1.2rem;background:#f5f7fa;padding:.45rem .7rem;border-left:5px solid #4c7;margin:0 0 .2rem}
+ .stage .purpose{color:#555;font-size:13px;margin:.1rem 0 .7rem .2rem}
+ .arrow{text-align:center;font-size:1.6rem;color:#4c7;line-height:1;margin:.1rem 0}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.7rem}
+ .card{border:1px solid #ddd;border-left:3px solid #59f;border-radius:6px;padding:.55rem .7rem;background:#fff}
+ .card.dry{border-left-color:#e90}
+ .card.core{border:2px solid #4c7;background:#f3fbf5}
+ .card .name{font-weight:600;font-size:14px}
+ .card .name .star{color:#4c7;margin-left:.2rem}
+ .row{margin-top:.35rem;display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+ .why{font-size:13px;color:#333;margin-top:.35rem}
+ .meta{font-size:11.5px;color:#777;margin-top:.35rem}
+ .reason{font-size:12px;color:#555;font-style:italic;margin-top:.3rem}
+ .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid transparent;white-space:nowrap}
+ .b-wet{background:#eaf1fd;color:#2b5fb0;border-color:#cfe0fb}
+ .b-dry{background:#fdf0e0;color:#a5610a;border-color:#f6ddb8}
+ .b-core{background:#e6f4ea;color:#1e7a3a;border-color:#bfe4cb}
+ .d-Low{background:#e6f4ea;color:#1e7a3a;border-color:#bfe4cb}
+ .d-Medium{background:#fff4e0;color:#9a6400;border-color:#f2d79b}
+ .d-High{background:#fdecea;color:#b3261e;border-color:#f4c4bf}
+ .done{color:#2a7;font-weight:600} .gap{color:#c00;font-weight:600}
+</style></head><body>
+<h1>Development Flow Scheme — __TARGET__</h1>
+<div class="sub">Profile: <b>__PROFILE__</b></div>
+<div id="banner"></div>
+<div class="legend">
+ <b>Difficulty:</b>
+ <span class="badge d-Low">Low</span><span class="badge d-Medium">Medium</span><span class="badge d-High">High</span>
+ &nbsp;·&nbsp; <span class="badge b-core">core</span> = key screening assay
+ &nbsp;·&nbsp; <span class="done">✓ reported</span> / <span class="gap">⚠ gap</span> vs. literature landscape
+</div>
+<div id="flow"></div>
+<script>
+const F = __FLOW_JSON__;
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));}
+const dc = F.difficulty_counts || {Low:0,Medium:0,High:0};
+document.getElementById("banner").innerHTML =
+ `<b>Stages:</b> ${(F.stages||[]).map(s=>esc(s.group)).join(" → ")}` +
+ ` &nbsp; <b>Difficulty mix:</b> ${dc.Low} Low · ${dc.Medium} Medium · ${dc.High} High` +
+ (F.landscape_used ? "" : " &nbsp; <i>(no landscape supplied — status/difficulty from playbook only)</i>");
+
+let html = "";
+(F.stages||[]).forEach((st, i) => {
+  const src = (st.source_stages||[]).join(", ");
+  html += `<div class="stage"><h2>${esc(st.group)} Stage</h2>`;
+  html += `<div class="purpose">${esc(st.rationale||"")}${src?` <span style="color:#999">(covers: ${esc(src)})</span>`:""}</div>`;
+  html += `<div class="grid">`;
+  for(const a of (st.assays||[])){
+    const cls = (a.wet_dry==="dry"?"dry":"wet") + (a.is_core?" core":"");
+    html += `<div class="card ${cls}">`;
+    html += `<div class="name">${esc(a.method)}${a.is_core?'<span class="star">★</span>':""}</div>`;
+    html += `<div class="row">`;
+    html += `<span class="badge ${a.wet_dry==="dry"?"b-dry":"b-wet"}">${esc(a.wet_dry||"")}</span>`;
+    html += `<span class="badge d-${esc(a.difficulty||"Medium")}">${esc(a.difficulty||"")} difficulty</span>`;
+    html += a.done ? `<span class="done">✓ reported</span>` : `<span class="gap">⚠ gap</span>`;
+    html += `</div>`;
+    if(a.why) html += `<div class="why">${esc(a.why)}</div>`;
+    if(a.difficulty_reason) html += `<div class="reason">${esc(a.difficulty_reason)}</div>`;
+    const bits = [];
+    if(a.category) bits.push(esc(a.category));
+    if(a.prerequisites && a.prerequisites.length) bits.push("needs: " + a.prerequisites.map(esc).join(", "));
+    if(a.lit_count) bits.push(a.lit_count + " lit");
+    if(bits.length) html += `<div class="meta">${bits.join(" · ")}</div>`;
+    html += `</div>`;
+  }
+  html += `</div></div>`;
+  if(i < (F.stages||[]).length-1) html += `<div class="arrow">↓</div>`;
+});
+document.getElementById("flow").innerHTML = html;
+</script></body></html>

@@ -155,31 +155,46 @@ stage-by-stage experiments/computational strategies and flag gaps.
 Profiles: `inhibitor`, `activator`, `allosteric`, `degrader`, `covalent`, `_default`.
 Antibody/biologic/peptide modalities are not covered yet.
 
-## Phase 3 — Dependency Graph & Critical Path (Environment 3)
+## Phase 3 — Development Flow Scheme (Environment 3)
 
-Turn the `prerequisites` into a directed graph to see cross-stage dependencies, the rate-limiting
-critical path, and — given the Phase-1 landscape — what can start now.
+Turn the Phase-2 plan into a staged **Hit → Lead → PCC** flow scheme: per stage, the assays to run,
+*why* each is needed, and its *development difficulty* grounded in the literature landscape.
 
-1. **Build the graph:**
+1. **Build the flow:**
    ```
-   $P scripts/build_graph.py --scope subset --plan <wd>/plan.json [--cards <wd>/cards.json] --out <wd>/graph.json
+   $P scripts/build_flow.py --plan <wd>/plan.json [--cards <wd>/cards.json] [--coverage <wd>/coverage.json] --out <wd>/flow.json
    ```
-   - `--scope subset` focuses on the active plan (recommended methods + their transitive prerequisites).
-   - `--scope full` maps the whole library; add `--plan` to highlight the active subset.
-   - With `--cards` (the Phase-1 landscape), nodes are marked `done` / `ready` / `blocked`.
-2. **Report (your job):** read `graph.json` and tell the user: the **critical path** and its estimated
-   duration (weeks) + depth, the notable **cross-stage dependencies**, and the **ready frontier**
-   (what can start now) vs blocked items. Cross-check the ready frontier against Phase-2's
-   highest-value next step.
-3. **Render:** `$P scripts/render_graph.py --graph <wd>/graph.json --out <wd>/dependency_graph.html`; link it.
+   - Folds the 5 system stages into 3: **Hit** = Hit Identification + Hit Validation;
+     **Lead** = MOA Validation + Lead Optimization; **PCC** = PCC.
+   - Difficulty is a deterministic baseline (cost / throughput / timescale / enabling-resource gates
+     minus a literature signal), banded **Low / Medium / High**.
+   - `--coverage` (from `probe_assays.py --coverage-out`) feeds per-assay literature volume
+     (`hit_count`); without it, landscape reference counts are used.
+2. **Calibrate (your job):** read `flow.json` (+ Phase-1 snippets). For each assay you MAY shift
+   `difficulty` by one band and MUST write a one-line `difficulty_reason` grounded in the literature
+   (reagent / cell-line / structure needs; how often the assay has been reported *on this target*).
+   Refine `why` where a target-specific phrasing is clearer. Save back.
+3. **Render:** `$P scripts/render_flow.py --flow <wd>/flow.json --out <wd>/flow_scheme.html`; link it.
+4. **Report to the user:** the three stages, the **core** (key) assays per stage, the difficulty mix,
+   and which assays are gaps vs already reported. Cross-check the highest-difficulty gaps against
+   Phase-2's highest-value next step.
 
-Views: `subset` (focused), `full` (whole library), `full --plan` (library with subset highlighted).
+### Optional — dependency graph / critical path (advanced)
+
+For sequencing / rate-limiting analysis, build the prerequisite DAG instead of (or alongside) the flow:
+```
+$P scripts/build_graph.py --scope subset --plan <wd>/plan.json [--cards <wd>/cards.json] --out <wd>/graph.json
+$P scripts/render_graph.py --graph <wd>/graph.json --out <wd>/dependency_graph.html
+```
+`--scope full` maps the whole 122-method library (`--plan` highlights the active subset); with
+`--cards`, nodes are marked `done` / `ready` / `blocked` and the critical path + duration are computed.
 
 ## Scope
 
 **In scope:** (Phase 1) Europe PMC / PubMed full text, local PDFs, GitHub tool resolution;
 (Phase 2) modality-aware stage-based recommendation + development roadmap with gap analysis;
-(Phase 3) prerequisite dependency graph + cross-stage critical-path planning. **Out of
+(Phase 3) staged Hit→Lead→PCC development flow scheme with per-assay rationale + literature-grounded
+development difficulty (prerequisite dependency-graph / critical-path view is optional). **Out of
 scope** (later environments): patents, SOP generation, antibody/peptide profiles, quantitative
 cost/resource-leveling and probabilistic timelines. If the user asks for those, say they are planned
 for a later version.

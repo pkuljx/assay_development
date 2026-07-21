@@ -36,12 +36,24 @@
   },
   "phase3_end_to_end": {
     "target": "NEK7",
+    "steps": ["build_flow (from plan_inhibitor.json + cards.json)", "calibrate difficulty (Claude)", "render_flow"],
+    "acceptance": [
+      "flow.json folds the 5 system stages into exactly 3 groups: Hit, Lead, PCC",
+      "Hit stage source_stages == {Hit Identification, Hit Validation}",
+      "every assay has difficulty in {Low, Medium, High} and a why",
+      "high-effort assays (X-ray/Cryo-EM/Efficacy Model/Toxicology) resolve to High",
+      "core assays flagged is_core; done/gap consistent with the landscape",
+      "difficulty_counts sums to the total assay count",
+      "flow_scheme.html renders 3 staged sections with difficulty badges + core highlight"
+    ]
+  },
+  "phase3_optional_graph": {
+    "note": "dependency graph is now an optional advanced view (critical path / duration).",
+    "target": "NEK7",
     "acceptance": [
       "degrader subset graph contains 'Cell line / HiBiT knock-in' -> 'Cellular Degradation (HiBiT)'",
       "graph contains 'Ternary Complex Assay' -> 'Ubiquitination Assay' (cross_stage)",
-      "critical path is a cross-stage chain with total_duration_weeks > 0",
-      "with inhibitor landscape, done nodes' dependents become ready",
-      "dependency_graph.html renders nodes + edges with critical path highlighted"
+      "critical path is a cross-stage chain with total_duration_weeks > 0"
     ]
   }
 }

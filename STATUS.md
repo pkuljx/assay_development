@@ -10,7 +10,7 @@ self-contained HTML reports.
 
 - **Location:** `/data/jinxin.liu/skills/assay_development/`
 - **Env:** conda env `skill` (`/data/jinxin.liu/miniconda3/envs/skill/bin/python`) — biopython, lxml, pymupdf, pytest
-- **State:** 13 scripts, 5 data/ontology files, **48 tests passing**, 31 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
+- **State:** 15 scripts, 5 data/ontology files, **56 tests passing**, 33 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
 
 ---
 
@@ -38,13 +38,17 @@ and flag gaps.
 - `recommend.py` — profile resolution + playbook expansion + done/gap vs landscape → `plan.json`;
   `render_plan.py` → `development_plan.html`.
 
-### Phase 3 — Knowledge graph + cross-stage critical path (Env 3)
-Turn `prerequisites` into a DAG; compute ordering, critical path, and the ready/blocked frontier.
-- `data/resources.json` — 4 enabling/resource nodes (protein production, cell line/HiBiT, structure,
-  tool compound) wired into `assay_db` prerequisites.
-- `build_graph.py` — DAG build + topo sort + cycle detection + depth + duration critical path
-  (timescale weights) + earliest start/finish + done/ready/blocked status + layered layout; three
-  views: `full`, `subset` (plan closure), `full + highlight`. `render_graph.py` → `dependency_graph.html`.
+### Phase 3 — Development flow scheme (Env 3)
+Fold the Phase-2 plan into a staged **Hit → Lead → PCC** flow scheme: per stage, the assays to run,
+*why* each is needed, and a *development difficulty* grounded in the literature.
+- `build_flow.py` — folds 5 system stages → 3 (Hit/Lead/PCC), computes a deterministic difficulty
+  baseline (cost/throughput/timescale + enabling-resource gates − literature signal → Low/Med/High),
+  merges landscape done + literature counts. Claude calibrates difficulty/reason. `render_flow.py`
+  + `assets/flow_template.html` → self-contained `flow_scheme.html` (difficulty badges, core highlight).
+- `probe_assays.py --coverage-out` persists the per-assay `hit_count` as a literature-volume signal.
+- **Optional advanced view** — `build_graph.py` / `render_graph.py`: prerequisite DAG + topo sort +
+  cycle detection + duration critical path + done/ready/blocked frontier; `dependency_graph.html`.
+  Backed by `data/resources.json` (4 enabling/resource nodes wired into `assay_db` prerequisites).
 
 ### Ontology (shared foundation)
 `data/ontology.json` — **122 methods** across Biophysics, Biochemistry, Structure, Cell (functional /
@@ -66,8 +70,9 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
 3. **Recommend a stage-by-stage development plan** conditioned on modality + mechanism, with gap
    analysis against what's already reported, and a highest-value next step.
 4. **Compare strategies** (e.g. molecular glue vs inhibitor) — which assays/compute differ.
-5. **Plan sequencing** — dependency DAG, cross-stage critical path + estimated duration (weeks), and
-   what can start now vs. what's blocked given current progress.
+5. **Stage the development flow** — a Hit→Lead→PCC flow scheme with, per assay, *why* it's needed and
+   a literature-grounded *development difficulty* (Low/Med/High); optional dependency DAG for
+   critical-path / sequencing analysis.
 6. **Ingest paywalled papers** the user already has (local PDF path).
 7. Everything reproducible (scripts → JSON) and self-contained (HTML reports, no CDN).
 
@@ -132,8 +137,8 @@ assay_development/
 │   ├── assay_db.json            # 122 methods (rich attributes, full ontology coverage)
 │   ├── playbook.json            # 6 profiles × 5 stages
 │   └── resources.json           # 4 enabling/resource nodes
-├── scripts/                     # 13 scripts (see phases above); playbook_common.py = shared lib
-├── assets/                      # report_template / plan_template / graph_template (.html)
+├── scripts/                     # 15 scripts (see phases above); playbook_common.py = shared lib
+├── assets/                      # report / plan / graph / flow templates (.html)
 ├── tests/                       # 43 pytest tests + fixtures
 ├── evals/evals.json             # trigger + end-to-end evals (all 3 phases)
 ├── docs/superpowers/specs/      # 3 design docs (one per environment)
@@ -157,7 +162,10 @@ $P scripts/mine_github.py --snippets-dir $WD/snippets --out $WD/tools_raw.json
 # Phase 2
 $P scripts/recommend.py --modality <m> --mechanism <x> --cards $WD/cards.json --target $WD/target.json --out $WD/plan.json
 $P scripts/render_plan.py --plan $WD/plan.json --out $WD/development_plan.html
-# Phase 3
+# Phase 3 — flow scheme (default)
+$P scripts/build_flow.py --plan $WD/plan.json --cards $WD/cards.json --out $WD/flow.json
+#   → Claude calibrates difficulty/why → $P scripts/render_flow.py --flow $WD/flow.json --out $WD/flow_scheme.html
+# Phase 3 — dependency graph (optional advanced)
 $P scripts/build_graph.py --scope subset --plan $WD/plan.json --cards $WD/cards.json --out $WD/graph.json
 $P scripts/render_graph.py --graph $WD/graph.json --out $WD/dependency_graph.html
 ```

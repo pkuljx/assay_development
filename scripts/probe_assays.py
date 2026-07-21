@@ -87,6 +87,8 @@ def main():
     ap.add_argument("--per-term", type=int, default=3)
     ap.add_argument("--no-oa-only", action="store_true")
     ap.add_argument("--out", help="write merged search.json here (defaults to --search path)")
+    ap.add_argument("--coverage-out", help="write the per-assay coverage map (hit_count) here "
+                    "for reuse as a literature signal in build_flow")
     a = ap.parse_args()
 
     target = pc.read_json(a.target)
@@ -107,6 +109,8 @@ def main():
     out_path = a.out or a.search
     if out_path:
         pc.write_json(merged, out_path)
+    if a.coverage_out:
+        pc.write_json({"coverage": coverage}, a.coverage_out)
     covered = [k for k, v in coverage.items() if v["fetched"] > 0]
     print(f"[probe_assays] probed {len(coverage)} assays; {len(covered)} with OA papers; "
           f"corpus {before} -> {len(existing)} articles", file=sys.stderr)
