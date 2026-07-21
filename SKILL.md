@@ -189,12 +189,41 @@ $P scripts/render_graph.py --graph <wd>/graph.json --out <wd>/dependency_graph.h
 `--scope full` maps the whole 125-method library (`--plan` highlights the active subset); with
 `--cards`, nodes are marked `done` / `ready` / `blocked` and the critical path + duration are computed.
 
+## Phase 4 — Cross-Validation Selection (Environment 4)
+
+A focused flow chart that picks **two orthogonal (mutually-validating) assays per validation domain**
+and **recommends a species per in-vivo arm**, each with a rationale and explicit exclusions. Unlike
+the flow scheme (which lists everything), this is a curated, judgment-driven shortlist.
+
+1. **Cross-species identity (real data):**
+   ```
+   $P scripts/fetch_orthologs.py --target <wd>/target.json --out <wd>/species.json
+   ```
+   Fetches orthologs (mouse/rat/dog/monkey) from UniProt and computes % identity to human
+   (Biopython global alignment) — the evidence behind species recommendations.
+2. **Candidate pool:**
+   ```
+   $P scripts/build_validation.py --target <wd>/target.json [--cards <wd>/cards.json] \
+        --species <wd>/species.json --out <wd>/validation_candidates.json
+   ```
+   Aggregates, per domain (Biophysics / functional activity / cellular / structure-MOA) and per
+   in-vivo arm (PK / Efficacy / Toxicity), the assay_db candidates with cost / wet-dry / done.
+3. **Select (your job — the core step):** read the candidate pool + the Phase-1 landscape (the
+   target's biophysical nature: PPI interface? membrane/oligomer? endolysosomal?) + the identities.
+   Write `<wd>/validation.json`: for each domain choose **2 orthogonal** assays with `principle` /
+   `why` / `cost`, a `cross_validation` note (why the pair is orthogonal), and `excluded` items with
+   reasons (e.g. "flat PPI interface → TSA/nanoDSF thermal-shift insensitive"; "membrane oligomer →
+   SPR solid-phase immobilization distorts"). For each in-vivo arm pick a species justified by
+   identity + disease-model availability + cost. Include `species_identity`.
+4. **Render:** `$P scripts/render_validation.py --validation <wd>/validation.json --out <wd>/validation.html`; link it.
+
 ## Scope
 
 **In scope:** (Phase 1) Europe PMC / PubMed full text, local PDFs, GitHub tool resolution;
 (Phase 2) modality-aware stage-based recommendation + development roadmap with gap analysis;
 (Phase 3) staged Hit→Lead→PCC development flow scheme with per-assay rationale + literature-grounded
-development difficulty (prerequisite dependency-graph / critical-path view is optional). **Out of
-scope** (later environments): patents, SOP generation, antibody/peptide profiles, quantitative
+development difficulty (prerequisite dependency-graph / critical-path view is optional);
+(Phase 4) cross-validation selection — two orthogonal assays per domain + identity-backed in-vivo
+species recommendations, with rationale and exclusions. **Out of scope** (later environments): patents, SOP generation, antibody/peptide profiles, quantitative
 cost/resource-leveling and probabilistic timelines. If the user asks for those, say they are planned
 for a later version.

@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>__TARGET__ — Cross-Validation Selection</title>
+<style>
+ body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1200px;color:#1a1a1a;padding:0 1rem;background:#fff}
+ h1{font-size:1.6rem;margin-bottom:.2rem} .sub{color:#555;margin:.2rem 0}
+ .banner{background:#eef;border:1px solid #ccd;padding:.6rem .8rem;border-radius:6px;margin:.8rem 0;font-size:13px}
+ .section-h{font-size:1.05rem;font-weight:700;color:#333;margin:1.4rem 0 .3rem;border-bottom:2px solid #eee;padding-bottom:.2rem}
+ .domain{margin:1rem 0;border:1px solid #e5e5e5;border-radius:8px;padding:.6rem .8rem;background:#fcfcfd}
+ .domain h2{font-size:1.1rem;margin:0 0 .1rem;border-left:5px solid #4c7;padding-left:.5rem}
+ .goal{color:#555;font-size:13px;margin:.1rem 0 .5rem .3rem}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+ @media(max-width:680px){.pair{grid-template-columns:1fr}}
+ .card{border:1px solid #ddd;border-left:3px solid #59f;border-radius:6px;padding:.55rem .7rem;background:#fff}
+ .card.dry{border-left-color:#e90}
+ .card .name{font-weight:600;font-size:14px}
+ .card .lab{font-size:12px;margin:.3rem 0} .card .lab b{color:#333}
+ .row{margin:.3rem 0;display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+ .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid transparent;white-space:nowrap}
+ .b-wet{background:#eaf1fd;color:#2b5fb0;border-color:#cfe0fb}
+ .b-dry{background:#fdf0e0;color:#a5610a;border-color:#f6ddb8}
+ .c-low{background:#e6f4ea;color:#1e7a3a;border-color:#bfe4cb}
+ .c-medium{background:#fff4e0;color:#9a6400;border-color:#f2d79b}
+ .c-high{background:#fdecea;color:#b3261e;border-color:#f4c4bf}
+ .done{color:#2a7;font-weight:600} .new{color:#888}
+ .xval{margin:.5rem 0 .2rem;font-size:13px;background:#f3fbf5;border:1px solid #cfe8d6;border-radius:6px;padding:.4rem .6rem}
+ .xval b{color:#1e7a3a}
+ .excluded{margin-top:.4rem;font-size:12px;color:#888}
+ .excluded .x{color:#b3261e;font-weight:600;margin-right:.2rem}
+ .excluded .item{display:block;margin:.15rem 0}
+ .arrow{text-align:center;font-size:1.5rem;color:#4c7;margin:.1rem 0}
+ .invivo{margin:.7rem 0;border:1px solid #e5e5e5;border-radius:8px;padding:.6rem .8rem;background:#fcfcfd}
+ .invivo h3{margin:0 0 .3rem;font-size:1rem}
+ .invivo .rec{background:#e6f4ea;color:#1e7a3a;border:1px solid #bfe4cb;border-radius:6px;padding:0 .4rem;font-weight:700}
+ .idrow{display:flex;align-items:center;gap:.5rem;font-size:12px;margin:.15rem 0}
+ .idname{width:70px;color:#444} .idtrack{flex:1;background:#eef;border-radius:4px;height:12px;position:relative;max-width:340px}
+ .idfill{background:#4a90e2;height:12px;border-radius:4px} .idfill.top{background:#2a7}
+ .idpct{width:52px;color:#333}
+ .why{font-size:13px;color:#333;margin:.35rem 0 .1rem} .costline{font-size:12px;color:#777}
+</style></head><body>
+<h1>__TARGET__ — Cross-Validation Selection</h1>
+<div class="sub">Two orthogonal assays per domain · recommended species per in-vivo arm · with rationale</div>
+<div id="banner"></div>
+<div id="app"></div>
+<script>
+const V = __VALIDATION_JSON__;
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));}
+const idmap = (V.species_identity)||{};
+document.getElementById("banner").innerHTML =
+ `<b>Target:</b> ${esc(V.target)}${V.target_context?` — ${esc(V.target_context)}`:""}` +
+ (Object.keys(idmap).length? ` &nbsp; <b>Ortholog identity vs human:</b> ` +
+   Object.entries(idmap).map(([k,v])=>`${esc(k)} ${v==null?"n/a":v+"%"}`).join(" · ") : "");
+
+function costBadge(c){return c?`<span class="badge c-${esc(c)}">cost: ${esc(c)}</span>`:"";}
+function card(a){
+  const cls=(a.wet_dry==="dry"?"dry":"wet");
+  let h=`<div class="card ${cls}">`;
+  h+=`<div class="name">${esc(a.method)} ${a.done?'<span class="done">✓ reported</span>':'<span class="new">○ new</span>'}</div>`;
+  h+=`<div class="row"><span class="badge ${a.wet_dry==="dry"?"b-dry":"b-wet"}">${esc(a.wet_dry||"")}</span>${costBadge(a.cost)}</div>`;
+  if(a.principle) h+=`<div class="lab"><b>Principle:</b> ${esc(a.principle)}</div>`;
+  if(a.why) h+=`<div class="lab"><b>Why:</b> ${esc(a.why)}</div>`;
+  return h+`</div>`;
+}
+
+let html='<div class="section-h">In-vitro cross-validation (2 orthogonal assays per domain)</div>';
+for(const d of (V.invitro_domains||[])){
+  html+=`<div class="domain"><h2>${esc(d.domain)}</h2>`;
+  if(d.goal) html+=`<div class="goal">${esc(d.goal)}</div>`;
+  html+=`<div class="pair">${(d.selected||[]).map(card).join("")}</div>`;
+  if(d.cross_validation) html+=`<div class="xval"><b>Cross-validation:</b> ${esc(d.cross_validation)}</div>`;
+  if((d.excluded||[]).length){
+    html+=`<div class="excluded"><b>Considered but not chosen:</b>`+
+      d.excluded.map(e=>`<span class="item"><span class="x">✗</span>${esc(e.method)} — ${esc(e.reason)}</span>`).join("")+`</div>`;
+  }
+  html+=`</div>`;
+}
+html+='<div class="arrow">↓</div><div class="section-h">In-vivo species selection</div>';
+for(const iv of (V.invivo_species||[])){
+  html+=`<div class="invivo"><h3>${esc(iv.purpose)} — recommended: <span class="rec">${esc(iv.recommended)}</span></h3>`;
+  const top=(iv.recommended||"").toLowerCase();
+  html+=Object.entries(idmap).map(([k,v])=>{
+    const w=(v==null?0:v); const isTop=top.includes(k);
+    return `<div class="idrow"><span class="idname">${esc(k)}</span>`+
+      `<span class="idtrack"><span class="idfill ${isTop?"top":""}" style="width:${w}%"></span></span>`+
+      `<span class="idpct">${v==null?"n/a":v+"%"}</span></div>`;
+  }).join("");
+  if(iv.why) html+=`<div class="why"><b>Why:</b> ${esc(iv.why)}</div>`;
+  if(iv.cost) html+=`<div class="costline">Cost / practicality: ${esc(iv.cost)}</div>`;
+  html+=`</div>`;
+}
+document.getElementById("app").innerHTML=html;
+</script></body></html>

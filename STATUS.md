@@ -10,7 +10,7 @@ self-contained HTML reports.
 
 - **Location:** `/data/jinxin.liu/skills/assay_development/`
 - **Env:** conda env `skill` (`/data/jinxin.liu/miniconda3/envs/skill/bin/python`) — biopython, lxml, pymupdf, pytest
-- **State:** 15 scripts, 5 data/ontology files, **56 tests passing**, 33 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
+- **State:** 18 scripts, 5 data/ontology files, **61 tests passing**, 35 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
 
 ---
 
@@ -49,6 +49,16 @@ Fold the Phase-2 plan into a staged **Hit → Lead → PCC** flow scheme: per st
 - **Optional advanced view** — `build_graph.py` / `render_graph.py`: prerequisite DAG + topo sort +
   cycle detection + duration critical path + done/ready/blocked frontier; `dependency_graph.html`.
   Backed by `data/resources.json` (4 enabling/resource nodes wired into `assay_db` prerequisites).
+
+### Phase 4 — Cross-validation selection (Env 4)
+A curated flow chart: **2 orthogonal assays per validation domain** (Biophysics / functional activity
+/ cellular / structure-MOA) + **identity-backed in-vivo species** (PK / Efficacy / Toxicity), each with
+rationale and explicit exclusions.
+- `fetch_orthologs.py` — UniProt orthologs (mouse/rat/dog/monkey) + Biopython % identity to human.
+- `build_validation.py` — per-domain candidate pool from `assay_db` (+ landscape done). Claude picks
+  the orthogonal pairs and species with reasons. `render_validation.py` + `assets/validation_template.html`
+  → self-contained `validation.html` (side-by-side pair cards, cross-validation note, greyed exclusions,
+  identity bars).
 
 ### Ontology (shared foundation)
 `data/ontology.json` — **125 methods** across Biophysics, Biochemistry, Structure, Cell (functional /
