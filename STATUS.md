@@ -10,7 +10,7 @@ self-contained HTML reports.
 
 - **Location:** `/data/jinxin.liu/skills/assay_development/`
 - **Env:** conda env `skill` (`/data/jinxin.liu/miniconda3/envs/skill/bin/python`) — biopython, lxml, pymupdf, pytest
-- **State:** 13 scripts, 5 data/ontology files, **43 tests passing**, 28 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
+- **State:** 13 scripts, 5 data/ontology files, **48 tests passing**, 31 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
 
 ---
 
@@ -31,8 +31,8 @@ Given a target, mine Europe PMC / PubMed full text + local PDFs + GitHub, and ex
 ### Phase 2 — Modality-aware stage recommendation (Env 2)
 Given modality + mechanism (+ optional Phase-1 landscape), recommend stage-by-stage assays/compute
 and flag gaps.
-- `data/assay_db.json` — 50-method knowledge base (wet_dry, measures, question, sample, throughput,
-  cost, timescale, prerequisites, readout, default_stages).
+- `data/assay_db.json` — **122-method** knowledge base, full ontology coverage (wet_dry, measures,
+  question, sample, throughput, cost, timescale, prerequisites, readout, default_stages).
 - `data/playbook.json` — **6 profiles × 5 stages** (inhibitor / activator / allosteric / degrader /
   covalent / _default), core + supporting + rationale.
 - `recommend.py` — profile resolution + playbook expansion + done/gap vs landscape → `plan.json`;
@@ -75,16 +75,21 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
 
 ## What to optimize next (details)
 
+### Done (2026-07-21)
+- **✅ assay_db now covers the full ontology** — extended 50 → **122 methods**; `test_db_covers_full_ontology`
+  guards 100% coverage, so `--scope full` maps the whole library (126 nodes / 103 edges, no cycle).
+- **✅ Prerequisite graph enriched** — cell-branch assays wired to the cell-line resource, structure-based
+  compute to the structure resource, in-vivo assays cross-stage onto `In Vivo PK`; deeper critical paths.
+- **✅ Alias-normalized done/gap matching** — `playbook_common.canonicalize()` resolves any ontology
+  synonym (SPR/Biacore → Surface Plasmon Resonance) before comparison in `recommend.py` and
+  `build_graph.py`; canonical wins over aliases, ambiguous aliases dropped, raw fallback preserved.
+  Fixes silent gap mislabeling when a landscape card used a synonym.
+
 ### Data quality / coverage
 - **Coverage-count precision**: probe counts are target-gene AND assay-phrase co-occurrence — they
   over-count generic single-word canonicals (e.g. "Solubility", "Cell Proliferation") and don't
   guarantee the assay was run *on the target*. Consider a "methods-section only" query filter or a
   light LLM confirmation pass per top hit.
-- **assay_db coverage gap**: `assay_db.json` covers 50 of the 122 ontology methods (the
-  playbook-referenced + core set). Extend to the full ontology so `full`-scope graphs and future
-  recommendations are complete.
-- **Prerequisite graph is still shallow** (mostly 2–3 deep). Enrich cross-stage prerequisites
-  (e.g. cell assay ← cell line; in vivo ← tool compound + formulation) for richer critical paths.
 
 ### Correctness / modeling
 - **Resource availability isn't inferred from the landscape**: a target with solved structures still
@@ -124,7 +129,7 @@ assay_development/
 ├── workflow.md                  # original vision (V1–V4)
 ├── data/
 │   ├── ontology.json            # 122 methods (matcher vocab)
-│   ├── assay_db.json            # 50 methods (rich attributes)
+│   ├── assay_db.json            # 122 methods (rich attributes, full ontology coverage)
 │   ├── playbook.json            # 6 profiles × 5 stages
 │   └── resources.json           # 4 enabling/resource nodes
 ├── scripts/                     # 13 scripts (see phases above); playbook_common.py = shared lib
