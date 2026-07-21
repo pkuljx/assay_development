@@ -208,13 +208,19 @@ the flow scheme (which lists everything), this is a curated, judgment-driven sho
    ```
    Aggregates, per domain (Biophysics / functional activity / cellular / structure-MOA) and per
    in-vivo arm (PK / Efficacy / Toxicity), the assay_db candidates with cost / wet-dry / done.
-3. **Select (your job — the core step):** read the candidate pool + the Phase-1 landscape (the
-   target's biophysical nature: PPI interface? membrane/oligomer? endolysosomal?) + the identities.
+3. **Select (your job — the core step):** first fix the compound's **mechanism/binding site**, because
+   it flips which assays are appropriate — an orthosteric/active-site (or transport-pore) inhibitor
+   binds a defined pocket, so thermal-shift methods (nanoDSF/TSA) DO work and interface-competition
+   assays are irrelevant; a PPI/interface disruptor is the opposite (flat interface → thermal-shift
+   insensitive; interface-competition is the primary readout). Do not assume "PPI" just because the
+   biology involves a protein–protein complex — confirm with the user/intake what the molecule binds.
+   Then read the candidate pool + Phase-1 landscape (membrane/oligomer? endolysosomal?) + identities.
    Write `<wd>/validation.json`: for each domain choose **2 orthogonal** assays with `principle` /
    `why` / `cost`, a `cross_validation` note (why the pair is orthogonal), and `excluded` items with
-   reasons (e.g. "flat PPI interface → TSA/nanoDSF thermal-shift insensitive"; "membrane oligomer →
-   SPR solid-phase immobilization distorts"). For each in-vivo arm pick a species justified by
-   identity + disease-model availability + cost. Include `species_identity`.
+   reasons (e.g. "membrane protein → SPR solid-phase immobilization distorts → use solution MST";
+   "out of scope: interface-competition, since this is a transport inhibitor not a PPI disruptor").
+   For each in-vivo arm pick a species justified by identity + disease-model availability + cost.
+   Include `species_identity`.
 4. **Render:** `$P scripts/render_validation.py --validation <wd>/validation.json --out <wd>/validation.html`; link it.
 
 ## Scope
