@@ -34,6 +34,14 @@ def test_db_keys_are_ontology_canonicals():
     assert not missing, f"assay_db keys not in ontology: {missing}"
 
 
+def test_db_covers_full_ontology():
+    # every ontology canonical must have an assay_db entry, so --scope full graphs
+    # cover the whole method library.
+    canon = {t["canonical"] for t in pc.load_ontology()}
+    missing = [c for c in canon if c not in _db()]
+    assert not missing, f"ontology canonicals missing from assay_db: {missing}"
+
+
 def test_db_covers_all_playbook_methods():
     missing = [m for m in PLAYBOOK_METHODS if m not in _db()]
     assert not missing, f"assay_db missing playbook methods: {missing}"
