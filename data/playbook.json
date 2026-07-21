@@ -3,61 +3,429 @@
     "inhibitor": {
       "label": "Small-molecule inhibitor (orthosteric / ATP-competitive)",
       "stages": {
-        "Hit Identification": {"core": ["Virtual Screening", "AutoDock Vina", "Kinase Assay"], "supporting": ["DiffDock", "Pocket Detection", "Fluorescence Polarization"], "rationale": "Find chemical starting points computationally and confirm biochemical inhibition."},
-        "Hit Validation": {"core": ["Surface Plasmon Resonance", "Kinase Assay", "Thermal Shift Assay (DSF/TSA)"], "supporting": ["Isothermal Titration Calorimetry", "Microscale Thermophoresis", "Cell Viability"], "rationale": "Confirm direct binding, biochemical potency, and cellular activity."},
-        "MOA Validation": {"core": ["X-ray Crystallography", "ATP Competition"], "supporting": ["Cryo-EM", "HDX-MS", "Molecular Dynamics", "CRISPR / RNAi Perturbation"], "rationale": "Establish binding mode and mechanism of inhibition."},
-        "Lead Optimization": {"core": ["Selectivity / Kinome Profiling", "Microsomal Stability", "Permeability (Caco-2/PAMPA)"], "supporting": ["CYP Inhibition", "Plasma Protein Binding", "Solubility", "Cardiotoxicity", "Free Energy Perturbation", "MM/GBSA / MM/PBSA"], "rationale": "Optimize selectivity, potency, and DMPK/safety liabilities."},
-        "PCC": {"core": ["In Vivo PK", "Efficacy Model", "Toxicology / Safety"], "supporting": ["Biomarker / PD", "Genotoxicity"], "rationale": "Demonstrate in vivo exposure, efficacy, and preliminary safety."}
+        "Hit Identification": {
+          "core": [
+            "Virtual Screening",
+            "AutoDock Vina",
+            "Kinase Assay"
+          ],
+          "supporting": [
+            "DiffDock",
+            "Pocket Detection",
+            "Fluorescence Polarization",
+            "High-Throughput Screening",
+            "DNA-Encoded Library Screening",
+            "Patent Busting"
+          ],
+          "rationale": "Find chemical starting points computationally and confirm biochemical inhibition."
+        },
+        "Hit Validation": {
+          "core": [
+            "Surface Plasmon Resonance",
+            "Kinase Assay",
+            "Thermal Shift Assay (DSF/TSA)"
+          ],
+          "supporting": [
+            "Isothermal Titration Calorimetry",
+            "Microscale Thermophoresis",
+            "Cell Viability"
+          ],
+          "rationale": "Confirm direct binding, biochemical potency, and cellular activity."
+        },
+        "MOA Validation": {
+          "core": [
+            "X-ray Crystallography",
+            "ATP Competition"
+          ],
+          "supporting": [
+            "Cryo-EM",
+            "HDX-MS",
+            "Molecular Dynamics",
+            "CRISPR / RNAi Perturbation"
+          ],
+          "rationale": "Establish binding mode and mechanism of inhibition."
+        },
+        "Lead Optimization": {
+          "core": [
+            "Selectivity / Kinome Profiling",
+            "Microsomal Stability",
+            "Permeability (Caco-2/PAMPA)"
+          ],
+          "supporting": [
+            "CYP Inhibition",
+            "Plasma Protein Binding",
+            "Solubility",
+            "Cardiotoxicity",
+            "Free Energy Perturbation",
+            "MM/GBSA / MM/PBSA"
+          ],
+          "rationale": "Optimize selectivity, potency, and DMPK/safety liabilities."
+        },
+        "PCC": {
+          "core": [
+            "In Vivo PK",
+            "Efficacy Model",
+            "Toxicology / Safety"
+          ],
+          "supporting": [
+            "Biomarker / PD",
+            "Genotoxicity"
+          ],
+          "rationale": "Demonstrate in vivo exposure, efficacy, and preliminary safety."
+        }
       }
     },
     "activator": {
       "label": "Small-molecule activator / agonist",
       "stages": {
-        "Hit Identification": {"core": ["Virtual Screening", "Functional Activation Assay"], "supporting": ["AutoDock Vina", "Pocket Detection"], "rationale": "Screen for compounds that increase target activity."},
-        "Hit Validation": {"core": ["Functional Activation Assay", "Surface Plasmon Resonance"], "supporting": ["Microscale Thermophoresis", "Thermal Shift Assay (DSF/TSA)", "Patch Clamp / Electrophysiology", "Calcium Flux", "cAMP Assay"], "rationale": "Confirm binding and a genuine functional activation readout."},
-        "MOA Validation": {"core": ["Cryo-EM", "Functional Activation Assay"], "supporting": ["X-ray Crystallography", "HDX-MS", "Molecular Dynamics", "Enhanced Sampling MD", "CRISPR / RNAi Perturbation"], "rationale": "Explain how binding drives the active conformation."},
-        "Lead Optimization": {"core": ["Selectivity / Kinome Profiling", "Microsomal Stability", "Permeability (Caco-2/PAMPA)"], "supporting": ["CYP Inhibition", "Plasma Protein Binding", "Solubility", "Cardiotoxicity"], "rationale": "Optimize selectivity and DMPK/safety."},
-        "PCC": {"core": ["In Vivo PK", "Efficacy Model", "Toxicology / Safety"], "supporting": ["Biomarker / PD", "Brain Penetration"], "rationale": "Show in vivo exposure/efficacy; check CNS exposure if relevant."}
+        "Hit Identification": {
+          "core": [
+            "Virtual Screening",
+            "Functional Activation Assay"
+          ],
+          "supporting": [
+            "AutoDock Vina",
+            "Pocket Detection",
+            "High-Throughput Screening",
+            "DNA-Encoded Library Screening",
+            "Patent Busting"
+          ],
+          "rationale": "Screen for compounds that increase target activity."
+        },
+        "Hit Validation": {
+          "core": [
+            "Functional Activation Assay",
+            "Surface Plasmon Resonance"
+          ],
+          "supporting": [
+            "Microscale Thermophoresis",
+            "Thermal Shift Assay (DSF/TSA)",
+            "Patch Clamp / Electrophysiology",
+            "Calcium Flux",
+            "cAMP Assay"
+          ],
+          "rationale": "Confirm binding and a genuine functional activation readout."
+        },
+        "MOA Validation": {
+          "core": [
+            "Cryo-EM",
+            "Functional Activation Assay"
+          ],
+          "supporting": [
+            "X-ray Crystallography",
+            "HDX-MS",
+            "Molecular Dynamics",
+            "Enhanced Sampling MD",
+            "CRISPR / RNAi Perturbation"
+          ],
+          "rationale": "Explain how binding drives the active conformation."
+        },
+        "Lead Optimization": {
+          "core": [
+            "Selectivity / Kinome Profiling",
+            "Microsomal Stability",
+            "Permeability (Caco-2/PAMPA)"
+          ],
+          "supporting": [
+            "CYP Inhibition",
+            "Plasma Protein Binding",
+            "Solubility",
+            "Cardiotoxicity"
+          ],
+          "rationale": "Optimize selectivity and DMPK/safety."
+        },
+        "PCC": {
+          "core": [
+            "In Vivo PK",
+            "Efficacy Model",
+            "Toxicology / Safety"
+          ],
+          "supporting": [
+            "Biomarker / PD",
+            "Brain Penetration"
+          ],
+          "rationale": "Show in vivo exposure/efficacy; check CNS exposure if relevant."
+        }
       }
     },
     "allosteric": {
       "label": "Allosteric modulator (PAM / NAM)",
       "stages": {
-        "Hit Identification": {"core": ["Virtual Screening", "Allosteric Modulation Assay"], "supporting": ["Functional Activation Assay", "Pocket Detection", "AutoDock Vina"], "rationale": "Find allosteric-site binders and confirm modulation."},
-        "Hit Validation": {"core": ["Allosteric Modulation Assay", "Surface Plasmon Resonance"], "supporting": ["Microscale Thermophoresis", "Thermal Shift Assay (DSF/TSA)", "Isothermal Titration Calorimetry"], "rationale": "Confirm binding and cooperativity/modulation."},
-        "MOA Validation": {"core": ["Cryo-EM", "HDX-MS"], "supporting": ["X-ray Crystallography", "Molecular Dynamics", "Enhanced Sampling MD", "Allosteric Modulation Assay"], "rationale": "Localize the allosteric site and mechanism."},
-        "Lead Optimization": {"core": ["Selectivity / Kinome Profiling", "Microsomal Stability"], "supporting": ["Permeability (Caco-2/PAMPA)", "CYP Inhibition", "Plasma Protein Binding", "MM/GBSA / MM/PBSA"], "rationale": "Optimize selectivity and DMPK."},
-        "PCC": {"core": ["In Vivo PK", "Efficacy Model", "Toxicology / Safety"], "supporting": ["Biomarker / PD"], "rationale": "In vivo exposure, efficacy, safety."}
+        "Hit Identification": {
+          "core": [
+            "Virtual Screening",
+            "Allosteric Modulation Assay"
+          ],
+          "supporting": [
+            "Functional Activation Assay",
+            "Pocket Detection",
+            "AutoDock Vina",
+            "High-Throughput Screening",
+            "DNA-Encoded Library Screening",
+            "Patent Busting"
+          ],
+          "rationale": "Find allosteric-site binders and confirm modulation."
+        },
+        "Hit Validation": {
+          "core": [
+            "Allosteric Modulation Assay",
+            "Surface Plasmon Resonance"
+          ],
+          "supporting": [
+            "Microscale Thermophoresis",
+            "Thermal Shift Assay (DSF/TSA)",
+            "Isothermal Titration Calorimetry"
+          ],
+          "rationale": "Confirm binding and cooperativity/modulation."
+        },
+        "MOA Validation": {
+          "core": [
+            "Cryo-EM",
+            "HDX-MS"
+          ],
+          "supporting": [
+            "X-ray Crystallography",
+            "Molecular Dynamics",
+            "Enhanced Sampling MD",
+            "Allosteric Modulation Assay"
+          ],
+          "rationale": "Localize the allosteric site and mechanism."
+        },
+        "Lead Optimization": {
+          "core": [
+            "Selectivity / Kinome Profiling",
+            "Microsomal Stability"
+          ],
+          "supporting": [
+            "Permeability (Caco-2/PAMPA)",
+            "CYP Inhibition",
+            "Plasma Protein Binding",
+            "MM/GBSA / MM/PBSA"
+          ],
+          "rationale": "Optimize selectivity and DMPK."
+        },
+        "PCC": {
+          "core": [
+            "In Vivo PK",
+            "Efficacy Model",
+            "Toxicology / Safety"
+          ],
+          "supporting": [
+            "Biomarker / PD"
+          ],
+          "rationale": "In vivo exposure, efficacy, safety."
+        }
       }
     },
     "degrader": {
       "label": "Molecular glue / PROTAC degrader",
       "stages": {
-        "Hit Identification": {"core": ["Ternary Complex Assay", "Cellular Degradation (HiBiT)"], "supporting": ["Virtual Screening", "AutoDock Vina", "E3 Ligase Binding"], "rationale": "Find molecules that induce target-E3 proximity and cellular degradation."},
-        "Hit Validation": {"core": ["Cellular Degradation (HiBiT)", "Ternary Complex Assay", "E3 Ligase Binding"], "supporting": ["Surface Plasmon Resonance", "Target-E3 Proximity", "Western Blot"], "rationale": "Confirm DC50/Dmax, ternary complex, and E3 engagement."},
-        "MOA Validation": {"core": ["Ubiquitination Assay", "Cryo-EM", "Target-E3 Proximity"], "supporting": ["X-ray Crystallography", "Proteomics", "CRISPR / RNAi Perturbation", "Co-Immunoprecipitation"], "rationale": "Prove ubiquitin transfer, ternary-complex structure, and degradation dependence."},
-        "Lead Optimization": {"core": ["Selectivity / Kinome Profiling", "Microsomal Stability", "Proteomics"], "supporting": ["Permeability (Caco-2/PAMPA)", "Plasma Protein Binding", "Solubility", "CYP Inhibition"], "rationale": "Optimize degradation selectivity (global proteomics) and DMPK."},
-        "PCC": {"core": ["In Vivo PK", "Efficacy Model", "Toxicology / Safety"], "supporting": ["Biomarker / PD", "Genotoxicity"], "rationale": "In vivo exposure, degradation-driven efficacy, safety."}
+        "Hit Identification": {
+          "core": [
+            "Ternary Complex Assay",
+            "Cellular Degradation (HiBiT)"
+          ],
+          "supporting": [
+            "Virtual Screening",
+            "AutoDock Vina",
+            "E3 Ligase Binding",
+            "High-Throughput Screening",
+            "DNA-Encoded Library Screening",
+            "Patent Busting"
+          ],
+          "rationale": "Find molecules that induce target-E3 proximity and cellular degradation."
+        },
+        "Hit Validation": {
+          "core": [
+            "Cellular Degradation (HiBiT)",
+            "Ternary Complex Assay",
+            "E3 Ligase Binding"
+          ],
+          "supporting": [
+            "Surface Plasmon Resonance",
+            "Target-E3 Proximity",
+            "Western Blot"
+          ],
+          "rationale": "Confirm DC50/Dmax, ternary complex, and E3 engagement."
+        },
+        "MOA Validation": {
+          "core": [
+            "Ubiquitination Assay",
+            "Cryo-EM",
+            "Target-E3 Proximity"
+          ],
+          "supporting": [
+            "X-ray Crystallography",
+            "Proteomics",
+            "CRISPR / RNAi Perturbation",
+            "Co-Immunoprecipitation"
+          ],
+          "rationale": "Prove ubiquitin transfer, ternary-complex structure, and degradation dependence."
+        },
+        "Lead Optimization": {
+          "core": [
+            "Selectivity / Kinome Profiling",
+            "Microsomal Stability",
+            "Proteomics"
+          ],
+          "supporting": [
+            "Permeability (Caco-2/PAMPA)",
+            "Plasma Protein Binding",
+            "Solubility",
+            "CYP Inhibition"
+          ],
+          "rationale": "Optimize degradation selectivity (global proteomics) and DMPK."
+        },
+        "PCC": {
+          "core": [
+            "In Vivo PK",
+            "Efficacy Model",
+            "Toxicology / Safety"
+          ],
+          "supporting": [
+            "Biomarker / PD",
+            "Genotoxicity"
+          ],
+          "rationale": "In vivo exposure, degradation-driven efficacy, safety."
+        }
       }
     },
     "covalent": {
       "label": "Covalent inhibitor",
       "stages": {
-        "Hit Identification": {"core": ["Covalent Occupancy", "Kinase Assay"], "supporting": ["Virtual Screening", "Covalent Docking"], "rationale": "Detect covalent adduct formation and biochemical inhibition."},
-        "Hit Validation": {"core": ["Covalent Occupancy", "kinact/Ki Determination"], "supporting": ["Surface Plasmon Resonance", "X-ray Crystallography"], "rationale": "Quantify covalent kinetics (kinact/Ki) and confirm the adduct."},
-        "MOA Validation": {"core": ["X-ray Crystallography", "Covalent Occupancy"], "supporting": ["HDX-MS", "Proteomics", "Molecular Dynamics"], "rationale": "Confirm covalent site and off-target reactivity."},
-        "Lead Optimization": {"core": ["Selectivity / Kinome Profiling", "Covalent Occupancy", "Microsomal Stability"], "supporting": ["Permeability (Caco-2/PAMPA)", "Plasma Protein Binding", "Proteomics"], "rationale": "Optimize selectivity and minimize off-target covalent labeling."},
-        "PCC": {"core": ["In Vivo PK", "Efficacy Model", "Toxicology / Safety"], "supporting": ["Genotoxicity", "Biomarker / PD"], "rationale": "In vivo exposure/efficacy; covalent-specific safety (genotox)."}
+        "Hit Identification": {
+          "core": [
+            "Covalent Occupancy",
+            "Kinase Assay"
+          ],
+          "supporting": [
+            "Virtual Screening",
+            "Covalent Docking",
+            "High-Throughput Screening",
+            "DNA-Encoded Library Screening",
+            "Patent Busting"
+          ],
+          "rationale": "Detect covalent adduct formation and biochemical inhibition."
+        },
+        "Hit Validation": {
+          "core": [
+            "Covalent Occupancy",
+            "kinact/Ki Determination"
+          ],
+          "supporting": [
+            "Surface Plasmon Resonance",
+            "X-ray Crystallography"
+          ],
+          "rationale": "Quantify covalent kinetics (kinact/Ki) and confirm the adduct."
+        },
+        "MOA Validation": {
+          "core": [
+            "X-ray Crystallography",
+            "Covalent Occupancy"
+          ],
+          "supporting": [
+            "HDX-MS",
+            "Proteomics",
+            "Molecular Dynamics"
+          ],
+          "rationale": "Confirm covalent site and off-target reactivity."
+        },
+        "Lead Optimization": {
+          "core": [
+            "Selectivity / Kinome Profiling",
+            "Covalent Occupancy",
+            "Microsomal Stability"
+          ],
+          "supporting": [
+            "Permeability (Caco-2/PAMPA)",
+            "Plasma Protein Binding",
+            "Proteomics"
+          ],
+          "rationale": "Optimize selectivity and minimize off-target covalent labeling."
+        },
+        "PCC": {
+          "core": [
+            "In Vivo PK",
+            "Efficacy Model",
+            "Toxicology / Safety"
+          ],
+          "supporting": [
+            "Genotoxicity",
+            "Biomarker / PD"
+          ],
+          "rationale": "In vivo exposure/efficacy; covalent-specific safety (genotox)."
+        }
       }
     },
     "_default": {
       "label": "Generic small molecule",
       "stages": {
-        "Hit Identification": {"core": ["Virtual Screening", "AutoDock Vina"], "supporting": ["DiffDock", "Pocket Detection", "Fluorescence Polarization"], "rationale": "Computationally prioritize and biochemically confirm hits."},
-        "Hit Validation": {"core": ["Surface Plasmon Resonance", "Thermal Shift Assay (DSF/TSA)", "Cell Viability"], "supporting": ["Microscale Thermophoresis", "Isothermal Titration Calorimetry"], "rationale": "Confirm binding and cellular activity."},
-        "MOA Validation": {"core": ["X-ray Crystallography", "Cryo-EM"], "supporting": ["HDX-MS", "Molecular Dynamics", "CRISPR / RNAi Perturbation", "Western Blot"], "rationale": "Establish binding mode and mechanism."},
-        "Lead Optimization": {"core": ["Selectivity / Kinome Profiling", "Microsomal Stability", "Permeability (Caco-2/PAMPA)"], "supporting": ["CYP Inhibition", "Plasma Protein Binding", "Solubility", "Cardiotoxicity"], "rationale": "Optimize selectivity and DMPK/safety."},
-        "PCC": {"core": ["In Vivo PK", "Efficacy Model", "Toxicology / Safety"], "supporting": ["Biomarker / PD", "Genotoxicity"], "rationale": "In vivo exposure, efficacy, safety."}
+        "Hit Identification": {
+          "core": [
+            "Virtual Screening",
+            "AutoDock Vina"
+          ],
+          "supporting": [
+            "DiffDock",
+            "Pocket Detection",
+            "Fluorescence Polarization",
+            "High-Throughput Screening",
+            "DNA-Encoded Library Screening",
+            "Patent Busting"
+          ],
+          "rationale": "Computationally prioritize and biochemically confirm hits."
+        },
+        "Hit Validation": {
+          "core": [
+            "Surface Plasmon Resonance",
+            "Thermal Shift Assay (DSF/TSA)",
+            "Cell Viability"
+          ],
+          "supporting": [
+            "Microscale Thermophoresis",
+            "Isothermal Titration Calorimetry"
+          ],
+          "rationale": "Confirm binding and cellular activity."
+        },
+        "MOA Validation": {
+          "core": [
+            "X-ray Crystallography",
+            "Cryo-EM"
+          ],
+          "supporting": [
+            "HDX-MS",
+            "Molecular Dynamics",
+            "CRISPR / RNAi Perturbation",
+            "Western Blot"
+          ],
+          "rationale": "Establish binding mode and mechanism."
+        },
+        "Lead Optimization": {
+          "core": [
+            "Selectivity / Kinome Profiling",
+            "Microsomal Stability",
+            "Permeability (Caco-2/PAMPA)"
+          ],
+          "supporting": [
+            "CYP Inhibition",
+            "Plasma Protein Binding",
+            "Solubility",
+            "Cardiotoxicity"
+          ],
+          "rationale": "Optimize selectivity and DMPK/safety."
+        },
+        "PCC": {
+          "core": [
+            "In Vivo PK",
+            "Efficacy Model",
+            "Toxicology / Safety"
+          ],
+          "supporting": [
+            "Biomarker / PD",
+            "Genotoxicity"
+          ],
+          "rationale": "In vivo exposure, efficacy, safety."
+        }
       }
     }
   }

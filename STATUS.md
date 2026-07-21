@@ -31,7 +31,7 @@ Given a target, mine Europe PMC / PubMed full text + local PDFs + GitHub, and ex
 ### Phase 2 — Modality-aware stage recommendation (Env 2)
 Given modality + mechanism (+ optional Phase-1 landscape), recommend stage-by-stage assays/compute
 and flag gaps.
-- `data/assay_db.json` — **122-method** knowledge base, full ontology coverage (wet_dry, measures,
+- `data/assay_db.json` — **125-method** knowledge base, full ontology coverage (wet_dry, measures,
   question, sample, throughput, cost, timescale, prerequisites, readout, default_stages).
 - `data/playbook.json` — **6 profiles × 5 stages** (inhibitor / activator / allosteric / degrader /
   covalent / _default), core + supporting + rationale.
@@ -51,7 +51,7 @@ Fold the Phase-2 plan into a staged **Hit → Lead → PCC** flow scheme: per st
   Backed by `data/resources.json` (4 enabling/resource nodes wired into `assay_db` prerequisites).
 
 ### Ontology (shared foundation)
-`data/ontology.json` — **122 methods** across Biophysics, Biochemistry, Structure, Cell (functional /
+`data/ontology.json` — **125 methods** across Biophysics, Biochemistry, Structure, Cell (functional /
 mechanistic), Omics, ADME/DMPK, PK/PD/Efficacy/Safety, Degrader assays, and computational categories
 (structure prediction, protein design, docking, MD, free energy, generative chemistry).
 
@@ -66,7 +66,7 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
 1. **Survey a target's experimental landscape** from live literature — which wet-lab assays and
    computational tools have been reported, with sources, full-text-backed vs abstract-only.
 2. **Answer "has assay X been done on target Y?"** via the coverage probe (approximate co-occurrence
-   counts across Europe PMC), across 122 method types.
+   counts across Europe PMC), across 125 method types.
 3. **Recommend a stage-by-stage development plan** conditioned on modality + mechanism, with gap
    analysis against what's already reported, and a highest-value next step.
 4. **Compare strategies** (e.g. molecular glue vs inhibitor) — which assays/compute differ.
@@ -81,7 +81,7 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
 ## What to optimize next (details)
 
 ### Done (2026-07-21)
-- **✅ assay_db now covers the full ontology** — extended 50 → **122 methods**; `test_db_covers_full_ontology`
+- **✅ assay_db now covers the full ontology** — extended 50 → **125 methods**; `test_db_covers_full_ontology`
   guards 100% coverage, so `--scope full` maps the whole library (126 nodes / 103 edges, no cycle).
 - **✅ Prerequisite graph enriched** — cell-branch assays wired to the cell-line resource, structure-based
   compute to the structure resource, in-vivo assays cross-stage onto `In Vivo PK`; deeper critical paths.
@@ -133,8 +133,8 @@ assay_development/
 ├── STATUS.md                    # this file
 ├── workflow.md                  # original vision (V1–V4)
 ├── data/
-│   ├── ontology.json            # 122 methods (matcher vocab)
-│   ├── assay_db.json            # 122 methods (rich attributes, full ontology coverage)
+│   ├── ontology.json            # 125 methods (matcher vocab)
+│   ├── assay_db.json            # 125 methods (rich attributes, full ontology coverage)
 │   ├── playbook.json            # 6 profiles × 5 stages
 │   └── resources.json           # 4 enabling/resource nodes
 ├── scripts/                     # 15 scripts (see phases above); playbook_common.py = shared lib

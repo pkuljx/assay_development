@@ -186,7 +186,7 @@ For sequencing / rate-limiting analysis, build the prerequisite DAG instead of (
 $P scripts/build_graph.py --scope subset --plan <wd>/plan.json [--cards <wd>/cards.json] --out <wd>/graph.json
 $P scripts/render_graph.py --graph <wd>/graph.json --out <wd>/dependency_graph.html
 ```
-`--scope full` maps the whole 122-method library (`--plan` highlights the active subset); with
+`--scope full` maps the whole 125-method library (`--plan` highlights the active subset); with
 `--cards`, nodes are marked `done` / `ready` / `blocked` and the critical path + duration are computed.
 
 ## Scope

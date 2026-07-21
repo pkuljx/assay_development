@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<title>Flow Scheme — __TARGET__</title>
+<title>__TARGET__ — Flow Scheme</title>
 <style>
  body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1200px;color:#1a1a1a;padding:0 1rem;background:#fff}
  h1{font-size:1.6rem;margin-bottom:.2rem} .sub{color:#555;margin:.2rem 0}
@@ -10,6 +10,9 @@
  .stage h2{font-size:1.2rem;background:#f5f7fa;padding:.45rem .7rem;border-left:5px solid #4c7;margin:0 0 .2rem}
  .stage .purpose{color:#555;font-size:13px;margin:.1rem 0 .7rem .2rem}
  .arrow{text-align:center;font-size:1.6rem;color:#4c7;line-height:1;margin:.1rem 0}
+ .lane{margin:.3rem 0 .7rem}
+ .lane-h{font-size:.95rem;margin:.5rem 0 .35rem;font-weight:600;padding-bottom:.2rem;border-bottom:1px dashed #ddd}
+ .lane-wet .lane-h{color:#2b5fb0} .lane-dry .lane-h{color:#a5610a}
  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.7rem}
  .card{border:1px solid #ddd;border-left:3px solid #59f;border-radius:6px;padding:.55rem .7rem;background:#fff}
  .card.dry{border-left-color:#e90}
@@ -29,7 +32,7 @@
  .d-High{background:#fdecea;color:#b3261e;border-color:#f4c4bf}
  .done{color:#2a7;font-weight:600} .gap{color:#c00;font-weight:600}
 </style></head><body>
-<h1>Development Flow Scheme — __TARGET__</h1>
+<h1>__TARGET__ — Development Flow Scheme</h1>
 <div class="sub">Profile: <b>__PROFILE__</b></div>
 <div id="banner"></div>
 <div class="legend">
@@ -48,31 +51,41 @@ document.getElementById("banner").innerHTML =
  ` &nbsp; <b>Difficulty mix:</b> ${dc.Low} Low · ${dc.Medium} Medium · ${dc.High} High` +
  (F.landscape_used ? "" : " &nbsp; <i>(no landscape supplied — status/difficulty from playbook only)</i>");
 
+function cardHtml(a){
+  const cls = (a.wet_dry==="dry"?"dry":"wet") + (a.is_core?" core":"");
+  let h = `<div class="card ${cls}">`;
+  h += `<div class="name">${esc(a.method)}${a.is_core?'<span class="star">★</span>':""}</div>`;
+  h += `<div class="row">`;
+  h += `<span class="badge ${a.wet_dry==="dry"?"b-dry":"b-wet"}">${esc(a.wet_dry||"")}</span>`;
+  h += `<span class="badge d-${esc(a.difficulty||"Medium")}">${esc(a.difficulty||"")} difficulty</span>`;
+  h += a.done ? `<span class="done">✓ reported</span>` : `<span class="gap">⚠ gap</span>`;
+  h += `</div>`;
+  if(a.why) h += `<div class="why">${esc(a.why)}</div>`;
+  if(a.difficulty_reason) h += `<div class="reason">${esc(a.difficulty_reason)}</div>`;
+  const bits = [];
+  if(a.category) bits.push(esc(a.category));
+  if(a.prerequisites && a.prerequisites.length) bits.push("needs: " + a.prerequisites.map(esc).join(", "));
+  if(a.lit_count) bits.push(a.lit_count + " lit");
+  if(bits.length) h += `<div class="meta">${bits.join(" · ")}</div>`;
+  return h + `</div>`;
+}
+function lane(title, cls, arr){
+  if(!arr.length) return "";
+  return `<div class="lane ${cls}"><div class="lane-h">${title} (${arr.length})</div>` +
+         `<div class="grid">` + arr.map(cardHtml).join("") + `</div></div>`;
+}
+
 let html = "";
 (F.stages||[]).forEach((st, i) => {
   const src = (st.source_stages||[]).join(", ");
+  const assays = st.assays || [];
+  const wet = assays.filter(a => a.wet_dry !== "dry");
+  const dry = assays.filter(a => a.wet_dry === "dry");
   html += `<div class="stage"><h2>${esc(st.group)} Stage</h2>`;
   html += `<div class="purpose">${esc(st.rationale||"")}${src?` <span style="color:#999">(covers: ${esc(src)})</span>`:""}</div>`;
-  html += `<div class="grid">`;
-  for(const a of (st.assays||[])){
-    const cls = (a.wet_dry==="dry"?"dry":"wet") + (a.is_core?" core":"");
-    html += `<div class="card ${cls}">`;
-    html += `<div class="name">${esc(a.method)}${a.is_core?'<span class="star">★</span>':""}</div>`;
-    html += `<div class="row">`;
-    html += `<span class="badge ${a.wet_dry==="dry"?"b-dry":"b-wet"}">${esc(a.wet_dry||"")}</span>`;
-    html += `<span class="badge d-${esc(a.difficulty||"Medium")}">${esc(a.difficulty||"")} difficulty</span>`;
-    html += a.done ? `<span class="done">✓ reported</span>` : `<span class="gap">⚠ gap</span>`;
-    html += `</div>`;
-    if(a.why) html += `<div class="why">${esc(a.why)}</div>`;
-    if(a.difficulty_reason) html += `<div class="reason">${esc(a.difficulty_reason)}</div>`;
-    const bits = [];
-    if(a.category) bits.push(esc(a.category));
-    if(a.prerequisites && a.prerequisites.length) bits.push("needs: " + a.prerequisites.map(esc).join(", "));
-    if(a.lit_count) bits.push(a.lit_count + " lit");
-    if(bits.length) html += `<div class="meta">${bits.join(" · ")}</div>`;
-    html += `</div>`;
-  }
-  html += `</div></div>`;
+  html += lane("Wet-lab assays", "lane-wet", wet);
+  html += lane("Dry-lab / computational", "lane-dry", dry);
+  html += `</div>`;
   if(i < (F.stages||[]).length-1) html += `<div class="arrow">↓</div>`;
 });
 document.getElementById("flow").innerHTML = html;
