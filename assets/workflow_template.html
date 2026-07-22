@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TARGET__ — Development Workflow</title>
+<style>
+  :root{
+    --s1:#2f9fd6; --s1b:#d8eef8; --s1e:#bfe1f0;
+    --s2:#e07a45; --s2b:#fbe1d3; --s2e:#f2c9b3;
+    --s3:#d9a441; --s3b:#f6ecd0; --s3e:#ecdcb0;
+    --s4:#5fb56a; --s4b:#dcefdc; --s4e:#c2e2c4;
+    --ink:#1f2937; --mut:#6b7280; --line:#cfd4da;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.4 -apple-system,Segoe UI,Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff;padding:20px 22px}
+  h1{font-size:20px;margin:0 0 2px}
+  .meta{color:var(--mut);font-size:12.5px;margin-bottom:14px}
+  .meta b{color:var(--ink)}
+  .legend{font-size:12px;color:var(--mut);margin:6px 0 16px}
+  .legend .chip{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 7px;margin-right:8px}
+  .legend .chip.opt{border-style:dashed}
+  .board{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;padding-bottom:12px}
+  .col{flex:0 0 300px;min-width:270px}
+  .col.wide{flex-basis:320px}
+  .hdr{position:relative;color:#fff;font-weight:700;text-align:center;padding:11px 26px 11px 16px;
+       clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%);
+       border-radius:3px;margin-bottom:12px}
+  .hdr small{display:block;font-weight:600;font-size:11.5px;opacity:.95}
+  .col:first-child .hdr{clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%)}
+  .grp{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mut);text-transform:uppercase;margin:10px 2px 6px}
+  .box{border:1.5px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .box.opt{border-style:dashed;border-color:#9aa2ad;background:#fcfcfd}
+  .box-h{font-weight:700;font-size:13px;padding:6px 10px}
+  .box.opt .box-h{font-style:italic;color:#3f4753}
+  .rows{padding:2px 0}
+  .row{padding:6px 11px;border-top:1px solid #eef0f2;font-size:12.7px}
+  .rows .row:first-child{border-top:0}
+  .row.opt{border:1px dashed #b9bfc8;margin:5px 9px;border-radius:6px;color:#586070;font-style:italic;background:#fafbfc}
+  .arrow{display:flex;justify-content:center;color:#9aa2ad;font-size:16px;line-height:1;margin:5px 0}
+  .pcc{flex:0 0 auto;align-self:center;text-align:center;margin-left:4px}
+  .pcc .star{font-size:34px;color:#16a34a;line-height:1}
+  .pcc .lbl{font-weight:800;color:#15803d;margin-top:2px}
+  .pcc .sub{font-size:11px;color:var(--mut)}
+  .note{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;font-size:12.5px;color:#374151;max-width:1100px}
+  .note h3{font-size:13px;margin:0 0 6px}
+  .note li{margin:3px 0}
+  @media print{body{padding:8px}.board{overflow:visible;flex-wrap:nowrap}}
+</style>
+</head>
+<body>
+  <h1>__TARGET__ — Development Workflow</h1>
+  <div class="meta" id="meta"></div>
+  <div class="legend">
+    <span class="chip">solid = core</span>
+    <span class="chip opt">dashed = orthogonal / optional / exploratory</span>
+    cells &amp; models named explicitly
+  </div>
+  <div class="board" id="board"></div>
+  <div class="note" id="note"></div>
+<script>
+const V = __WORKFLOW_JSON__;
+const esc = s => String(s==null?"":s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+
+document.getElementById("meta").innerHTML = [
+  V.mechanism?`<b>Mechanism:</b> ${esc(V.mechanism)}`:"",
+  V.frame?`<b>Frame:</b> ${esc(V.frame)}`:"",
+  (V.species_identity&&Object.keys(V.species_identity).length)?
+    `<b>Ortholog identity vs human:</b> `+Object.entries(V.species_identity)
+      .map(([k,x])=>`${esc(k)} ${x==null?"n/a":x+"%"}`).join(" · "):""
+].filter(Boolean).join(" &nbsp;|&nbsp; ");
+
+const board = document.getElementById("board");
+for(const st of (V.stages||[])){
+  const col = document.createElement("div");
+  col.className = "col" + (st.wide ? " wide" : "");
+  const c = st.key;
+  col.innerHTML = `<div class="hdr" style="background:var(--${c})">${esc(st.name)}<small>${esc(st.sub)}</small></div>`;
+  (st.boxes||[]).forEach((b,i)=>{
+    if(b.grp) col.insertAdjacentHTML("beforeend", `<div class="grp">${esc(b.grp)}</div>`);
+    else if(i>0) col.insertAdjacentHTML("beforeend", `<div class="arrow">↓</div>`);
+    const rows = (b.rows||[]).map(r=>`<div class="row${r.opt?" opt":""}">${esc(r.t)}</div>`).join("");
+    col.insertAdjacentHTML("beforeend",
+      `<div class="box${b.opt?" opt":""}">`+
+      `<div class="box-h" style="background:var(--${c}b);border-bottom:1px solid var(--${c}e)">${esc(b.h)}</div>`+
+      `<div class="rows">${rows}</div></div>`);
+  });
+  board.appendChild(col);
+}
+board.insertAdjacentHTML("beforeend",
+  `<div class="pcc"><div class="star">★</div><div class="lbl">PCC</div><div class="sub">Pre-Clinical Candidate</div></div>`);
+
+if(V.notes && V.notes.length){
+  document.getElementById("note").innerHTML =
+    `<h3>Notes</h3><ul>`+V.notes.map(n=>`<li>${esc(n)}</li>`).join("")+`</ul>`;
+}
+</script>
+</body>
+</html>
+
