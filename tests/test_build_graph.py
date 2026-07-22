@@ -79,3 +79,44 @@ def test_build_graph_full_highlights_subset():
     assert "Free Energy Perturbation" in g["highlight_subset"]
     statuses = {n["id"]: n["status"] for n in g["nodes"]}
     assert statuses["In Vivo PK"] == "out-of-scope"  # not in subset, no landscape
+
+
+def _real_db_res():
+    d = os.path.join(os.path.dirname(__file__), "..", "data")
+    return pc.read_json(os.path.join(d, "assay_db.json")), pc.read_json(os.path.join(d, "resources.json"))
+
+
+def test_satisfied_resources_structure_card():
+    db, res = _real_db_res()
+    ai = pc.build_alias_index()
+    sat = bg.satisfied_resources(res, [{"type": "experiment", "method": "X-ray Crystallography"}], db, ai)
+    assert "Assay-ready structure" in sat
+    assert "Recombinant protein production" in sat  # X-ray is Protein-level wet
+    assert "Cell line / HiBiT knock-in" not in sat
+
+
+def test_satisfied_resources_cell_only():
+    db, res = _real_db_res()
+    ai = pc.build_alias_index()
+    sat = bg.satisfied_resources(res, [{"type": "experiment", "method": "Reporter Gene Assay"}], db, ai)
+    assert sat == {"Cell line / HiBiT knock-in"}
+
+
+def test_satisfied_resources_tool_compound_never():
+    db, res = _real_db_res()
+    ai = pc.build_alias_index()
+    sat = bg.satisfied_resources(res, [{"type": "tool", "tool_name": "AlphaFold", "category": "Structure Prediction"}], db, ai)
+    assert "Assay-ready structure" in sat        # a computational model satisfies structure
+    assert "Tool compound / probe" not in sat    # no satisfied_by -> never auto
+
+
+def test_build_graph_resource_inferred_from_cards_unblocks_downstream():
+    db, res = _real_db_res()
+    plan = {"stages": [{"recommended": [{"method": "Surface Plasmon Resonance"}]}]}
+    cards = [{"type": "experiment", "method": "X-ray Crystallography"}]  # Protein-level wet
+    g = bg.build_graph("subset", db, res, plan=plan, cards=cards)
+    nodes = {n["id"]: n for n in g["nodes"]}
+    rp = nodes["Recombinant protein production"]
+    assert rp["status"] == "done" and rp["auto_satisfied"] is True
+    # SPR depends only on Recombinant protein production -> now ready
+    assert nodes["Surface Plasmon Resonance"]["status"] == "ready"

@@ -62,17 +62,23 @@ used each assay and merge them into the corpus, and to get a per-assay coverage 
 
 ```
 $P scripts/probe_assays.py --target <wd>/target.json --search <wd>/search.json \
-     --categories "Biophysics,Biochemistry" --per-term 3
+     --per-term 1 --section methods --coverage-out <wd>/coverage.json
 ```
 
-- Omit `--categories` to probe the whole ontology (wet + dry).
-- The printed `coverage` map gives, per assay, `hit_count` = approximate number of
-  Europe PMC papers where the target co-occurs with that assay (a "has this been
-  reported?" signal — approximate, not a guarantee the assay was run on the target;
-  confirm from the fetched full text). `--per-term N` controls how many papers per
-  assay are merged into `search.json` for extraction.
-- Report the coverage table to the user — it is the direct answer to "which assays have
-  (and have NOT) been used for this target".
+- Omit `--categories` to probe the whole ontology (wet + dry). `--per-term N` controls
+  how many papers per assay are merged into `search.json` for extraction.
+- The printed `coverage` map gives, per assay: `hit_count` = Europe PMC papers where the
+  target co-occurs with the assay **in the Methods section** (`--section methods`, the
+  default — a strong "the assay was actually run" signal) and `hit_count_any` = the legacy
+  anywhere count ("merely mentioned"). Use `--section any` for the old single-count behaviour.
+- For each assay with a Methods hit, the probe attaches an `evidence` snippet (the Methods
+  sentence naming the assay). **Confirm it (your job):** read each `evidence` snippet and set
+  that assay's `confirmed` to `true` (the assay was applied to *this target*), `false`
+  (co-occurrence only), or `"uncertain"`, with a one-line `confirm_reason`; save coverage.json
+  back. Assays with `hit_count == 0` are pre-set `confirmed:false`. `build_flow` then trusts
+  only confirmed assays for the literature/difficulty signal.
+- Report the coverage table with its `confirmed` status — it is the direct answer to "which
+  assays have (and have NOT) been used for this target".
 
 ## Step C — Narrow (scripts)
 
@@ -190,6 +196,12 @@ $P scripts/render_graph.py --graph <wd>/graph.json --out <wd>/dependency_graph.h
 ```
 `--scope full` maps the whole 125-method library (`--plan` highlights the active subset); with
 `--cards`, nodes are marked `done` / `ready` / `blocked` and the critical path + duration are computed.
+
+With `--cards`, resource nodes (protein / cell line / structure) are auto-satisfied from
+landscape evidence (a structure card satisfies "Assay-ready structure"; a Protein-level wet
+assay satisfies "Recombinant protein production"; a Cell-level assay satisfies the cell line),
+so downstream nodes are `ready` rather than falsely `blocked`. Such nodes are flagged
+`auto_satisfied`. "Tool compound / probe" is not inferred and stays manual.
 
 ## Phase 4 — Cross-Validation Selection (Environment 4)
 

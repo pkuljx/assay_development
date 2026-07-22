@@ -1,6 +1,6 @@
 # assay-development skill — Status & Roadmap
 
-_Last updated: 2026-07-21_
+_Last updated: 2026-07-22_
 
 A Claude Code skill that turns a protein target into an evidence-backed, modality-aware
 drug-discovery playbook. Built in three environments (phases), each with its own spec, plan,
@@ -90,6 +90,15 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
 
 ## What to optimize next (details)
 
+### Done (2026-07-22)
+- **✅ Coverage-count precision** — probe now scopes the assay phrase to the Methods section
+  (`--section methods`, default) for the primary `hit_count`, keeps the anywhere count as
+  `hit_count_any`, and attaches a Methods evidence snippet per assay; Claude confirms each
+  (`confirmed` true/false/uncertain) and `build_flow` trusts only confirmed assays.
+- **✅ Landscape-inferred resource availability** — `resources.json` `satisfied_by` +
+  `build_graph.satisfied_resources` mark protein/cell/structure resource nodes done from
+  landscape evidence (`auto_satisfied`), so downstream nodes are `ready` not falsely `blocked`.
+
 ### Done (2026-07-21)
 - **✅ assay_db now covers the full ontology** — extended 50 → **125 methods**; `test_db_covers_full_ontology`
   guards 100% coverage, so `--scope full` maps the whole library (126 nodes / 103 edges, no cycle).
@@ -100,16 +109,7 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
   `build_graph.py`; canonical wins over aliases, ambiguous aliases dropped, raw fallback preserved.
   Fixes silent gap mislabeling when a landscape card used a synonym.
 
-### Data quality / coverage
-- **Coverage-count precision**: probe counts are target-gene AND assay-phrase co-occurrence — they
-  over-count generic single-word canonicals (e.g. "Solubility", "Cell Proliferation") and don't
-  guarantee the assay was run *on the target*. Consider a "methods-section only" query filter or a
-  light LLM confirmation pass per top hit.
-
 ### Correctness / modeling
-- **Resource availability isn't inferred from the landscape**: a target with solved structures still
-  shows "Assay-ready structure" resource as not-done, marking downstream nodes blocked. Add a mapping
-  so landscape evidence (e.g. any structure card) satisfies the relevant resource node.
 - **Phase-1 stage classification is heuristic** (category→stage map). The authoritative stage is the
   Phase-2 profile playbook; consider dropping/soft-labeling stage on landscape cards to avoid confusion.
 - **Extraction conditions are sparse**: landscape cards currently record method + count but not
