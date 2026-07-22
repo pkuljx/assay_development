@@ -5,8 +5,11 @@ import playbook_common as pc
 
 
 def render_html(wf, template_str):
-    s = template_str.replace("__TARGET__", str(wf.get("target", "target")))
-    return s.replace("__WORKFLOW_JSON__", json.dumps(wf, ensure_ascii=False))
+    target = str(wf.get("target", "target"))
+    target_esc = (target.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+    s = template_str.replace("__TARGET__", target_esc)
+    json_str = json.dumps(wf, ensure_ascii=False).replace("<", "\\u003c")
+    return s.replace("__WORKFLOW_JSON__", json_str)
 
 
 def render_md(wf):
@@ -31,7 +34,7 @@ def render_md(wf):
         L.append(f"## {st['name']} — {st['sub']}")
         L.append("")
         for i, b in enumerate(st.get("boxes", [])):
-            if i > 0:
+            if i > 0 and not b.get("grp"):
                 L.append("↓")
                 L.append("")
             mark = "⋯" if b.get("opt") else "▸"

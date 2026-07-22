@@ -10,7 +10,7 @@ self-contained HTML reports.
 
 - **Location:** this repository (`assay_development/`)
 - **Env:** a Python env with biopython, lxml, pymupdf, pytest — set `$PY` to its interpreter (or activate it and use `python`)
-- **State:** 20 scripts, 5 data/ontology files, **61 tests passing**, 35 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
+- **State:** 20 scripts, 5 data/ontology files, **91 tests passing**, 35 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
 
 ---
 
@@ -154,7 +154,7 @@ assay_development/
 │   └── resources.json           # 4 enabling/resource nodes
 ├── scripts/                     # 20 scripts (see phases above); playbook_common.py = shared lib
 ├── assets/                      # report / plan / graph / flow / workflow templates (.html)
-├── tests/                       # 43 pytest tests + fixtures
+├── tests/                       # 91 pytest tests + fixtures
 ├── evals/evals.json             # trigger + end-to-end evals (all 3 phases)
 ├── docs/superpowers/specs/      # 3 design docs (one per environment)
 ├── docs/superpowers/plans/      # 3 implementation plans

@@ -47,3 +47,14 @@ def test_render_md_has_stages_notes_and_dashed():
     assert "★ PCC" in md
     assert "⋯" in md          # the dashed MST row
     assert "mechanism-driven bullet" in md
+
+
+def test_render_html_escapes_untrusted_strings():
+    tpl = open(ASSET, encoding="utf-8").read()
+    wf = {"target": "NEK7</title><b>x", "mechanism": "", "frame": "", "species_identity": {},
+          "stages": [{"key": "s1", "name": "S1", "sub": "Hit", "boxes": [
+              {"grp": None, "h": "H", "opt": False, "rows": [{"t": "note </script><img> here", "opt": False}]}]}],
+          "notes": ["</script> break attempt"]}
+    html = rw.render_html(wf, tpl)
+    assert html.count("</script>") == 1          # only the template's own closing tag
+    assert "NEK7</title>" not in html             # target angle-brackets escaped
