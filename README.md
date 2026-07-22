@@ -6,7 +6,7 @@
 
 ---
 
-## 四个阶段（对应四个 HTML 产物）
+## 五个阶段（对应五个 HTML/Markdown 产物）
 
 | 阶段 | 做什么 | 产物 |
 |------|--------|------|
@@ -14,6 +14,7 @@
 | **2. 分阶段推荐 (Plan)** | 按 modality + 机制（抑制剂/激动剂/变构/降解剂/共价…）给出分阶段实验推荐，并对比图景做缺口分析 | `development_plan.html` |
 | **3. 开发流程图 (Flow Scheme)** | Hit → Lead → PCC 分阶段流程；每个 assay 标注**为什么需要**与**基于文献的开发难度**；干/湿实验分栏；含多种 hit-finding 途径（HTS / DEL / patent busting…） | `flow_scheme.html` |
 | **4. 交叉验证精选 (Cross-Validation)** | 每个验证领域精选 **2 个正交 assay** + 为体内 PK/药效/毒性推荐**种属**（基于真实跨物种序列 identity），逐项解释取舍 | `validation.html` |
+| **5. 开发流程图 (Workflow Chart)** | 折叠为 Hit ID→Hit to Lead→Lead Optimization→Candidate Selection→PCC 的临床管线视图；每个 box 细到 assay/细胞/动物模型，虚线=正交/可选 | `workflow.html` + `workflow.md` |
 
 > 另有一个可选的**依赖关系图 / 关键路径**进阶视图（`dependency_graph.html`）。
 
@@ -70,6 +71,12 @@ $PY scripts/fetch_orthologs.py   --target $WD/target.json --out $WD/species.json
 $PY scripts/build_validation.py  --target $WD/target.json --cards $WD/cards.json --species $WD/species.json --out $WD/validation_candidates.json
 #   → Claude 精选每域 2 个正交 assay + 体内种属 → validation.json →
 $PY scripts/render_validation.py --validation $WD/validation.json --out $WD/validation.html
+
+# ---- 阶段 5：开发流程图 ----
+$PY scripts/build_workflow.py --plan $WD/plan.json --validation $WD/validation.json \
+      --flow $WD/flow.json --coverage $WD/coverage.json --target $WD/target.json --out $WD/workflow.json
+#   → Claude 把 ⟨specify …⟩ 占位符填成具体细胞系/动物模型 →
+$PY scripts/render_workflow.py --workflow $WD/workflow.json --out $WD/workflow.html --md $WD/workflow.md
 ```
 
 标注 `→ Claude …` 的步骤是语义判断环节：由 Claude 读取脚本产出的小片段/候选池，产生结构化 JSON，脚本再渲染成 HTML。完整流程参见 [`SKILL.md`](SKILL.md)。

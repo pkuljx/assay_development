@@ -237,6 +237,33 @@ the flow scheme (which lists everything), this is a curated, judgment-driven sho
    Include `species_identity`.
 4. **Render:** `$P scripts/render_validation.py --validation <wd>/validation.json --out <wd>/validation.html`; link it.
 
+## Phase 5 — Development Workflow Chart (Environment 5)
+
+Fold the earlier phases into a staged **Hit Identification → Hit to Lead → Lead Optimization →
+Candidate Selection → PCC** workflow chart (the clinical-pipeline view), output as an editable
+Markdown source and a self-contained HTML chart.
+
+1. **Build the scaffold:**
+   ```
+   $P scripts/build_workflow.py --plan <wd>/plan.json [--validation <wd>/validation.json] \
+        [--flow <wd>/flow.json] [--coverage <wd>/coverage.json] [--target <wd>/target.json] --out <wd>/workflow.json
+   ```
+   Four fixed stages with fixed box categories; rows are seeded from validation (the 2 orthogonal
+   assays per domain), the in-vivo species, plan methods, and built-in ADMET/Tox/DRF plumbing.
+   Cell-line / animal-model slots are left as `⟨specify …⟩` placeholders.
+2. **Enrich (your job):** read `workflow.json`. Replace every `⟨specify …⟩` with the concrete
+   cell line / animal model / patient source (e.g. THP-1, mouse BMDM, human PBMC, a named disease
+   model); adjust `opt` (dashed) flags and add/relabel rows for the mechanism; write `notes` with
+   the mechanism-driven rationale. Do not invent a specific clone you cannot justify — leave a
+   `⟨… — confirm⟩` note instead. Set `mechanism`/`frame` if empty.
+3. **Render:**
+   ```
+   $P scripts/render_workflow.py --workflow <wd>/workflow.json --out <wd>/workflow.html --md <wd>/workflow.md
+   ```
+4. **Report to the user:** the four stages and the named cells/models, and link `workflow.html`
+   (self-contained) and `workflow.md` (editable). This is complementary to Phase 3's difficulty
+   view, not a replacement.
+
 ## Scope
 
 **In scope:** (Phase 1) Europe PMC / PubMed full text, local PDFs, GitHub tool resolution;
