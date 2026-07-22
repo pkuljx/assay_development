@@ -153,6 +153,46 @@ def _done_set(cards, alias_index=None):
     return out
 
 
+def _evidence_descriptors(cards, db, alias_index):
+    """Per card, a {category, level, wet_dry} descriptor, preferring assay_db values
+    (resolved via the alias index) and falling back to the card's own fields."""
+    out = []
+    for c in cards or []:
+        name = c.get("method") or c.get("tool_name")
+        if not name:
+            continue
+        canon = pc.canonicalize(name, alias_index) or name.strip()
+        meta = db.get(canon, {})
+        out.append({
+            "category": meta.get("category") or c.get("category"),
+            "level": meta.get("level") or c.get("level"),
+            "wet_dry": meta.get("wet_dry") or ("dry" if c.get("type") == "tool" else c.get("wet_dry")),
+        })
+    return out
+
+
+def _matches(desc, sb):
+    hit = ((sb.get("categories") and desc.get("category") in sb["categories"]) or
+           (sb.get("levels") and desc.get("level") in sb["levels"]))
+    if not hit:
+        return False
+    if sb.get("wet_only") and desc.get("wet_dry") != "wet":
+        return False
+    return True
+
+
+def satisfied_resources(resources, cards, db, alias_index):
+    """Resource ids satisfied by landscape evidence (any card matching the resource's
+    satisfied_by spec). Resources without satisfied_by are never returned."""
+    descs = _evidence_descriptors(cards, db, alias_index)
+    out = set()
+    for rid, rv in resources.items():
+        sb = rv.get("satisfied_by")
+        if sb and any(_matches(d, sb) for d in descs):
+            out.add(rid)
+    return out
+
+
 def build_graph(scope, assay_db, resources, plan=None, cards=None):
     nodes = load_graph_nodes(assay_db, resources)
     edges_all = build_edges(nodes)
@@ -174,7 +214,10 @@ def build_graph(scope, assay_db, resources, plan=None, cards=None):
     ef, es = earliest_times(ids, edges, wof)
     cp = critical_path(ids, edges, ef, wof)
     cp_pairs = set(zip(cp, cp[1:]))
-    done = _done_set(cards, pc.build_alias_index() if cards is not None else None)
+    alias_index = pc.build_alias_index() if cards is not None else None
+    card_done = _done_set(cards, alias_index)
+    sat = satisfied_resources(resources, cards, assay_db, alias_index) if cards is not None else set()
+    done = card_done | sat
     node_objs = []
     for nid in ids:
         v = nodes[nid]
@@ -185,7 +228,8 @@ def build_graph(scope, assay_db, resources, plan=None, cards=None):
                           "stage": (v["default_stages"] or [None])[0], "_stages": v["default_stages"],
                           "depth": dep[nid], "layer": dep[nid] - 1, "dur_weeks": round(weight_of(v), 3),
                           "earliest_start_weeks": round(es[nid], 3), "earliest_finish_weeks": round(ef[nid], 3),
-                          "critical": nid in cp, "status": st})
+                          "critical": nid in cp, "status": st,
+                          "auto_satisfied": nid in sat and nid not in card_done})
     layout(node_objs)
     for n in node_objs:
         n.pop("_stages", None)
