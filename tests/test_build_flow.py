@@ -87,3 +87,29 @@ def test_coverage_hit_count_marks_well_reported():
     cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
     assert cryo["lit_count"] == 50  # well_reported (>=20) -> one point shaved off baseline
     assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False) - 1
+
+
+def test_confirmed_false_zeroes_literature_signal():
+    cov = {"coverage": {"Cryo-EM": {"hit_count": 50, "confirmed": False}}}
+    f = bf.build_flow(PLAN, DB, coverage=cov)
+    cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
+    assert cryo["lit_count"] == 0
+    # not well_reported -> no discount vs baseline
+    assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False)
+
+
+def test_confirmed_true_marks_well_reported():
+    cov = {"coverage": {"Cryo-EM": {"hit_count": 3, "confirmed": True}}}
+    f = bf.build_flow(PLAN, DB, coverage=cov)
+    cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
+    assert cryo["lit_count"] == 3
+    # confirmed True -> well_reported even though count (3) is below WELL_REPORTED_HITS
+    assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False) - 1
+
+
+def test_confirmed_uncertain_no_well_reported():
+    cov = {"coverage": {"Cryo-EM": {"hit_count": 50, "confirmed": "uncertain"}}}
+    f = bf.build_flow(PLAN, DB, coverage=cov)
+    cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
+    assert cryo["lit_count"] == 50
+    assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False)

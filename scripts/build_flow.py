@@ -51,14 +51,33 @@ def band(score):
 
 
 def _coverage_map(coverage):
+    """Return {canonical: full-entry-dict}. Accepts the probe stdout envelope
+    ({"coverage": {...}}) or a bare map."""
     if not coverage:
         return {}
-    m = coverage.get("coverage", coverage)  # accept probe stdout shape or bare map
-    return {k: int(v.get("hit_count", 0)) for k, v in m.items() if isinstance(v, dict)}
+    m = coverage.get("coverage", coverage)
+    return {k: v for k, v in m.items() if isinstance(v, dict)}
+
+
+def _lit_signal(cov, ref_count):
+    """(lit_count, well_reported) honoring an assay's confirmation state.
+    confirmed False -> discard; True -> well-reported; uncertain -> count only;
+    null/absent (or no coverage entry) -> legacy threshold on hit_count / ref_count."""
+    if cov is None:
+        return ref_count, ref_count >= WELL_REPORTED_REFS
+    hc = int(cov.get("hit_count", 0))
+    confirmed = cov.get("confirmed", None)
+    if confirmed is False:
+        return 0, False
+    if confirmed is True:
+        return hc, True
+    if confirmed == "uncertain":
+        return hc, False
+    return hc, (hc >= WELL_REPORTED_HITS or ref_count >= WELL_REPORTED_REFS)
 
 
 def build_flow(plan, db, cards=None, coverage=None):
-    hit_counts = _coverage_map(coverage)
+    cov_map = _coverage_map(coverage)
     ref_counts = {}
     for c in cards or []:
         m = c.get("method") or c.get("tool_name")
@@ -84,8 +103,7 @@ def build_flow(plan, db, cards=None, coverage=None):
                     grp["seen"][name]["is_core"] = True  # core wins on merge
                 continue
             meta = db.get(name, {})
-            lit = hit_counts.get(name, ref_counts.get(name, 0))
-            well = hit_counts.get(name, 0) >= WELL_REPORTED_HITS or ref_counts.get(name, 0) >= WELL_REPORTED_REFS
+            lit, well = _lit_signal(cov_map.get(name), ref_counts.get(name, 0))
             done = bool(m.get("done"))
             score = difficulty_score(meta, done, well)
             a = {"method": name, "category": meta.get("category") or m.get("category"),
