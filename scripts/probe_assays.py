@@ -10,6 +10,7 @@ import argparse, json, os, re, sys
 import playbook_common as pc
 
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+FULLTEXT_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML"
 
 
 def _clean_target_terms(target):
@@ -64,8 +65,37 @@ def _build_query(syns, phrase, section="methods", oa_only=True):
     return q
 
 
+def _sentence_with(text, phrase):
+    """First sentence in `text` containing `phrase` (case-insensitive), trimmed to 400 chars."""
+    for sent in re.split(r"(?<=[.!?])\s+", text or ""):
+        if phrase.lower() in sent.lower():
+            return sent.strip()[:400]
+    return ""
+
+
+def _methods_text(pmcid):
+    xml = pc.http_get(FULLTEXT_URL.format(pmcid=pmcid))
+    secs = pc.sections_from_jats(xml)
+    return " ".join(secs.get(k, "") for k in ("materials_and_methods", "methods")).strip()
+
+
 def _gather_evidence(hits, phrase, limit):
-    return []  # implemented in Task 2
+    """For up to `limit` top hits, fetch full text, locate the Methods sentence naming the
+    phrase. Failures (no pmcid / no full text / phrase not in Methods) are skipped, not fatal."""
+    out = []
+    for r in hits[:limit]:
+        pmcid = r.get("pmcid")
+        if not pmcid:
+            continue
+        try:
+            snip = _sentence_with(_methods_text(pmcid), phrase)
+        except Exception as e:
+            print(f"[probe_assays] evidence fetch failed for {pmcid}: {e}", file=sys.stderr)
+            continue
+        if snip:
+            out.append({"id": pmcid, "pmid": r.get("pmid"),
+                        "title": pc.clean_text(r.get("title", "")), "snippet": snip})
+    return out
 
 
 def probe(target, ontology, categories, per_term=3, oa_only=True,
@@ -121,12 +151,20 @@ def main():
     ap.add_argument("--out", help="write merged search.json here (defaults to --search path)")
     ap.add_argument("--coverage-out", help="write the per-assay coverage map (hit_count) here "
                     "for reuse as a literature signal in build_flow")
+    ap.add_argument("--section", choices=["methods", "any"], default="methods",
+                    help="methods = scope the assay phrase to the Methods section (default); "
+                         "any = legacy anywhere match")
+    ap.add_argument("--evidence-per-assay", type=int, default=1,
+                    help="top articles per assay to pull a Methods evidence snippet from")
+    ap.add_argument("--no-evidence", action="store_true", help="skip evidence fetching")
     a = ap.parse_args()
 
     target = pc.read_json(a.target)
     ontology = pc.load_ontology()
     cats = [c.strip() for c in a.categories.split(",") if c.strip()]
-    coverage, probed = probe(target, ontology, cats, a.per_term, not a.no_oa_only)
+    coverage, probed = probe(target, ontology, cats, a.per_term, not a.no_oa_only,
+                             section=a.section, evidence_per_assay=a.evidence_per_assay,
+                             with_evidence=not a.no_evidence)
 
     existing = {}
     if a.search and os.path.exists(a.search):

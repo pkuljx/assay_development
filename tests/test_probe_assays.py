@@ -58,6 +58,26 @@ def test_probe_methods_mode_emits_two_counts(monkeypatch):
     assert any("METHODS:" in q for q in calls) and any("METHODS:" not in q for q in calls)
 
 
+def test_sentence_with_finds_phrase_sentence():
+    txt = "Cells were lysed. SPR was performed on immobilized NEK7 using a Biacore T200. Data were fit."
+    s = pa._sentence_with(txt, "SPR")
+    assert s.startswith("SPR was performed") and "Biacore" in s
+
+
+def test_sentence_with_absent_returns_empty():
+    assert pa._sentence_with("No relevant methods here.", "cryo-EM") == ""
+
+
+def test_gather_evidence_extracts_methods_snippet(monkeypatch):
+    xml = ("<article><body><sec sec-type='methods'><title>Methods</title>"
+           "<p>SPR was performed on immobilized NEK7 using a Biacore T200.</p>"
+           "</sec></body></article>")
+    monkeypatch.setattr(pa.pc, "http_get", lambda url, **kw: xml)
+    ev = pa._gather_evidence([{"pmcid": "PMC1", "pmid": "1", "title": "T"}], "SPR", 1)
+    assert len(ev) == 1 and ev[0]["id"] == "PMC1"
+    assert "Biacore" in ev[0]["snippet"]
+
+
 def test_probe_any_mode_single_count(monkeypatch):
     ontology = [{"canonical": "Solubility", "aliases": ["Solubility"], "category": "ADME/DMPK"}]
 
