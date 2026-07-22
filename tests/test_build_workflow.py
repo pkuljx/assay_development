@@ -77,7 +77,7 @@ def test_builtin_admet_rows_present():
     wf = bw.build_workflow(PLAN, VALIDATION, FLOW)
     t1 = _box(wf, "s1", "Tier 1 ADMET")
     assert any("Caco-2" in r["t"] for r in t1["rows"])
-    drf = _box(wf, "s4", "DRF")
+    drf = next(b for b in next(s for s in wf["stages"] if s["key"] == "s4")["boxes"] if b["h"] == "DRF")
     assert any("14 d" in r["t"] for r in drf["rows"])
     met = _box(wf, "s4", "Met ID")
     assert any("h / m / d / r / mk" in r["t"] for r in met["rows"])

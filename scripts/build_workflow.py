@@ -114,8 +114,8 @@ def build_workflow(plan, validation=None, flow=None, coverage=None, target=None)
         {"grp": None, "h": "In vivo PD & Efficacy", "opt": False, "rows": [_row(f"{eff} — {FILL} (disease model)", opt=False)]},
         {"grp": None, "h": "Met ID", "opt": False, "rows": [_row("(h / m / d / r / mk)")]},
         {"grp": None, "h": "Tox Counter-screening", "opt": False, "rows": [_row(f"Ames II, MNT, Phototox, {FAM} off-target panel, hERG...")]},
-        {"grp": None, "h": "DRF", "opt": False, "rows": [_row("14 d — rodent & non-rodent")]},
         {"grp": None, "h": "non-GLP DRF", "opt": False, "rows": [_row("Mini-Tox — rodent & non-rodent")]},
+        {"grp": None, "h": "DRF", "opt": False, "rows": [_row("14 d — rodent & non-rodent")]},
     ]}
 
     return {"target": tgt,
