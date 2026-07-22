@@ -59,6 +59,17 @@ def _coverage_map(coverage):
     return {k: v for k, v in m.items() if isinstance(v, dict)}
 
 
+def _norm_confirmed(v):
+    """Normalize a hand-edited `confirmed` value to True / False / "uncertain" / None.
+    The field is written by an LLM step into JSON, so tolerate string spellings
+    ("true"/"false"/"uncertain", any case) as well as genuine booleans; anything else -> None."""
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, str):
+        return {"true": True, "false": False, "uncertain": "uncertain"}.get(v.strip().lower())
+    return None
+
+
 def _lit_signal(cov, ref_count):
     """(lit_count, well_reported) honoring an assay's confirmation state.
     confirmed False -> discard; True -> well-reported; uncertain -> count only;
@@ -66,7 +77,7 @@ def _lit_signal(cov, ref_count):
     if cov is None:
         return ref_count, ref_count >= WELL_REPORTED_REFS
     hc = int(cov.get("hit_count", 0))
-    confirmed = cov.get("confirmed", None)
+    confirmed = _norm_confirmed(cov.get("confirmed"))
     if confirmed is False:
         return 0, False
     if confirmed is True:

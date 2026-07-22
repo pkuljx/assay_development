@@ -113,3 +113,21 @@ def test_confirmed_uncertain_no_well_reported():
     cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
     assert cryo["lit_count"] == 50
     assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False)
+
+
+def test_confirmed_string_false_is_normalized():
+    # a hand-edited/mis-serialized string "false" must behave like boolean False,
+    # not silently fall through to the legacy count-keeping path.
+    cov = {"coverage": {"Cryo-EM": {"hit_count": 50, "confirmed": "false"}}}
+    f = bf.build_flow(PLAN, DB, coverage=cov)
+    cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
+    assert cryo["lit_count"] == 0
+    assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False)
+
+
+def test_confirmed_string_true_is_normalized():
+    cov = {"coverage": {"Cryo-EM": {"hit_count": 3, "confirmed": "TRUE"}}}
+    f = bf.build_flow(PLAN, DB, coverage=cov)
+    cryo = next(a for s in f["stages"] for a in s["assays"] if a["method"] == "Cryo-EM")
+    assert cryo["lit_count"] == 3
+    assert cryo["difficulty_score"] == bf.difficulty_score(DB["Cryo-EM"], False, False) - 1
