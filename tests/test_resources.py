@@ -36,3 +36,25 @@ def test_resource_nodes_are_actually_used():
     used = {p for v in db.values() for p in v.get("prerequisites", [])}
     for r in _res():
         assert r in used, f"resource '{r}' is declared but never referenced as a prerequisite"
+
+
+def test_satisfied_by_references_real_db_fields():
+    db = _db()
+    cats = {v["category"] for v in db.values()}
+    lvls = {v["level"] for v in db.values()}
+    res = _res()
+    for name, spec in ((n, v.get("satisfied_by")) for n, v in res.items()):
+        if not spec:
+            continue
+        for c in spec.get("categories", []):
+            assert c in cats, f"{name} satisfied_by category '{c}' not in assay_db"
+        for l in spec.get("levels", []):
+            assert l in lvls, f"{name} satisfied_by level '{l}' not in assay_db"
+
+
+def test_expected_resources_have_satisfied_by():
+    res = _res()
+    assert res["Recombinant protein production"].get("satisfied_by")
+    assert res["Cell line / HiBiT knock-in"].get("satisfied_by")
+    assert res["Assay-ready structure"].get("satisfied_by")
+    assert not res["Tool compound / probe"].get("satisfied_by")  # stays manual
