@@ -3,14 +3,14 @@
 _Last updated: 2026-07-22_
 
 A Claude Code skill that turns a protein target into an evidence-backed, modality-aware
-drug-discovery playbook. Built in three environments (phases), each with its own spec, plan,
+drug-discovery playbook. Built in five environments (phases), each with its own spec, plan,
 and a passing test suite. House style follows `cadd-target-assessment`: deterministic Python
 scripts produce reproducible JSON hard data; Claude does the semantic judgment; outputs are
 self-contained HTML reports.
 
 - **Location:** this repository (`assay_development/`)
 - **Env:** a Python env with biopython, lxml, pymupdf, pytest — set `$PY` to its interpreter (or activate it and use `python`)
-- **State:** 18 scripts, 5 data/ontology files, **61 tests passing**, 35 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
+- **State:** 20 scripts, 5 data/ontology files, **91 tests passing**, 35 commits, git-tracked (runtime artifacts under `runs/` are gitignored)
 
 ---
 
@@ -91,6 +91,11 @@ Ran all three phases; produced 5 reports in `runs/NEK7/` and a degrader-vs-inhib
 ## What to optimize next (details)
 
 ### Done (2026-07-22)
+- **✅ Phase 5 — development workflow chart** — `build_workflow.py` folds plan/validation/flow into
+  a fixed 4-stage Hit ID→Hit to Lead→Lead Optimization→Candidate Selection→PCC scaffold (built-in
+  ADMET/Tox rows, `⟨specify …⟩` cell/model placeholders); Claude fills cells/models/notes;
+  `render_workflow.py` emits a self-contained HTML chart + an editable Markdown source
+  (`assets/workflow_template.html`).
 - **✅ Coverage-count precision** — probe now scopes the assay phrase to the Methods section
   (`--section methods`, default) for the primary `hit_count`, keeps the anywhere count as
   `hit_count_any`, and attaches a Methods evidence snippet per assay; Claude confirms each
@@ -147,9 +152,9 @@ assay_development/
 │   ├── assay_db.json            # 125 methods (rich attributes, full ontology coverage)
 │   ├── playbook.json            # 6 profiles × 5 stages
 │   └── resources.json           # 4 enabling/resource nodes
-├── scripts/                     # 15 scripts (see phases above); playbook_common.py = shared lib
-├── assets/                      # report / plan / graph / flow templates (.html)
-├── tests/                       # 43 pytest tests + fixtures
+├── scripts/                     # 20 scripts (see phases above); playbook_common.py = shared lib
+├── assets/                      # report / plan / graph / flow / workflow templates (.html)
+├── tests/                       # 91 pytest tests + fixtures
 ├── evals/evals.json             # trigger + end-to-end evals (all 3 phases)
 ├── docs/superpowers/specs/      # 3 design docs (one per environment)
 ├── docs/superpowers/plans/      # 3 implementation plans
