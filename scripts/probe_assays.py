@@ -53,16 +53,30 @@ def _article(r):
             "doi": r.get("doi", ""), "abstract": pc.clean_text(r.get("abstractText", ""))}
 
 
-def probe(target, ontology, categories, per_term=3, oa_only=True):
+def _build_query(syns, phrase, section="methods", oa_only=True):
+    """Europe PMC query. In 'methods' mode the assay phrase is scoped to the Methods
+    section (`METHODS:"..."`), so a hit means the assay was very likely *run*, not just
+    named in intro/discussion. 'any' mode is the legacy anywhere match."""
+    field = 'METHODS:' if section == "methods" else ''
+    q = f'({syns}) AND {field}"{phrase}"'
+    if oa_only:
+        q += " AND (OPEN_ACCESS:Y) AND (IN_EPMC:Y)"
+    return q
+
+
+def _gather_evidence(hits, phrase, limit):
+    return []  # implemented in Task 2
+
+
+def probe(target, ontology, categories, per_term=3, oa_only=True,
+          section="methods", evidence_per_assay=1, with_evidence=True):
     syns = " OR ".join(f'"{s}"' for s in _clean_target_terms(target))
     coverage, articles = {}, {}
     for term in ontology:
         if categories and term["category"] not in categories:
             continue
         phrase = _count_phrase(term)
-        q = f'({syns}) AND "{phrase}"'
-        if oa_only:
-            q += " AND (OPEN_ACCESS:Y) AND (IN_EPMC:Y)"
+        q = _build_query(syns, phrase, section, oa_only)
         try:
             d = pc.http_get_json(EPMC, params={"query": q, "format": "json",
                                                "pageSize": str(per_term), "resultType": "core"})
@@ -70,8 +84,26 @@ def probe(target, ontology, categories, per_term=3, oa_only=True):
             print(f"[probe_assays] '{term['canonical']}' query failed: {e}", file=sys.stderr)
             continue
         hits = d.get("resultList", {}).get("result", [])
-        coverage[term["canonical"]] = {"category": term["category"], "hit_count": int(d.get("hitCount", 0)),
-                                       "fetched": len(hits)}
+        entry = {"category": term["category"], "hit_count": int(d.get("hitCount", 0)),
+                 "fetched": len(hits)}
+        if section == "methods":
+            try:
+                d2 = pc.http_get_json(EPMC, params={
+                    "query": _build_query(syns, phrase, "any", oa_only),
+                    "format": "json", "pageSize": "1", "resultType": "idlist"})
+                entry["hit_count_any"] = int(d2.get("hitCount", 0))
+            except Exception as e:
+                print(f"[probe_assays] '{term['canonical']}' anywhere count failed: {e}", file=sys.stderr)
+                entry["hit_count_any"] = None
+            entry["evidence"] = []
+            entry["confirmed"] = None
+            entry["confirm_reason"] = ""
+            if with_evidence and entry["hit_count"] > 0:
+                entry["evidence"] = _gather_evidence(hits, phrase, evidence_per_assay)
+            if entry["hit_count"] == 0:
+                entry["confirmed"] = False
+                entry["confirm_reason"] = "no Methods-section co-occurrence in OA full text"
+        coverage[term["canonical"]] = entry
         for r in hits:
             a = _article(r)
             if a["id"]:
